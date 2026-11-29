@@ -203,7 +203,7 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
       </details>
       <details>
         <summary>Quais as formas de pagamento?</summary>
-        <p>Pix ou cartão de crédito em até 12x. No crédito, a taxa do cartão é acrescentada ao valor — você vê o total certinho na sacolinha antes de finalizar.</p>
+        <p>Pix ou cartão de crédito em até 3x (6x em compras acima de R$ 200). No crédito, a taxa do cartão é acrescentada ao valor — você vê o total certinho na sacolinha antes de finalizar.</p>
       </details>
       <details>
         <summary>Vocês entregam?</summary>
@@ -313,7 +313,8 @@ function render(){
   var c=null;
   if(credito&&base>0){
     var atual=Number(psel.value)||1,opts="";
-    for(var n=1;n<=12;n++){var cc=cartao(base,n);if(n>1&&cc.parcela<5)break;opts+='<option value="'+n+'">'+n+'x de '+brl(cc.parcela)+' (total '+brl(cc.total)+')</option>'}
+    var maxP=base>200?6:3;
+    for(var n=1;n<=maxP;n++){var cc=cartao(base,n);opts+='<option value="'+n+'">'+n+'x de '+brl(cc.parcela)+' (total '+brl(cc.total)+')</option>'}
     psel.innerHTML=opts;if(!psel.querySelector('option[value="'+atual+'"]'))atual=1;psel.value=String(atual);
     c=cartao(base,atual);
   }
