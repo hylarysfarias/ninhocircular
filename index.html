@@ -268,12 +268,12 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
 
 <script>
 var PECAS=[
-  {id:"NC-026",nome:"Body xadrez Mini&Co",tam:"6-9 meses",preco:16,foto:"fotos/nc-026.jpg",fotos:["fotos/nc-026.jpg","fotos/nc-026-2.jpg","fotos/nc-026-3.jpg"],faixa:"bebe",gen:"unissex"},
-  {id:"NC-025",nome:"Camisa listrada manga longa Tip Top",tam:"6-9 meses",preco:19,foto:"fotos/nc-025.jpg",fotos:["fotos/nc-025.jpg","fotos/nc-025-2.jpg","fotos/nc-025-3.jpg","fotos/nc-025-4.jpg"],faixa:"bebe",gen:"unissex"},
+  {id:"NC-026",nome:"Body xadrez",marca:"Mini&Co",tam:"6-9 meses",preco:16,foto:"fotos/nc-026.jpg",fotos:["fotos/nc-026.jpg","fotos/nc-026-2.jpg","fotos/nc-026-3.jpg"],faixa:"bebe",gen:"unissex"},
+  {id:"NC-025",nome:"Camisa listrada manga longa",marca:"Tip Top",tam:"6-9 meses",preco:19,foto:"fotos/nc-025.jpg",fotos:["fotos/nc-025.jpg","fotos/nc-025-2.jpg","fotos/nc-025-3.jpg","fotos/nc-025-4.jpg"],faixa:"bebe",gen:"unissex"},
   {id:"NC-024",nome:"Camiseta canelada azul",tam:"6-9 meses",preco:7,foto:"fotos/nc-024.jpg",fotos:["fotos/nc-024.jpg","fotos/nc-024-2.jpg"],faixa:"bebe",gen:"unissex"},
-  {id:"NC-023",nome:"Romper texturizado azul Baby Way",tam:"3-6 meses",preco:19,foto:"fotos/nc-023.jpg",fotos:["fotos/nc-023.jpg","fotos/nc-023-2.jpg","fotos/nc-023-3.jpg"],faixa:"bebe",gen:"unissex"},
+  {id:"NC-023",nome:"Romper texturizado azul",marca:"Baby Way (Riachuelo)",tam:"3-6 meses",preco:19,foto:"fotos/nc-023.jpg",fotos:["fotos/nc-023.jpg","fotos/nc-023-2.jpg","fotos/nc-023-3.jpg"],faixa:"bebe",gen:"unissex"},
   {id:"NC-022",nome:"Camiseta Dino Friend (com abinha)",tam:"6-9 meses",preco:17,foto:"fotos/nc-022.jpg",fotos:["fotos/nc-022.jpg","fotos/nc-022-2.jpg","fotos/nc-022-3.jpg","fotos/nc-022-4.jpg"],faixa:"bebe",gen:"unissex"},
-  {id:"NC-021",nome:"Body trator Dapeen",tam:"0-3 meses",preco:15,foto:"fotos/nc-021.jpg",fotos:["fotos/nc-021.jpg","fotos/nc-021-2.jpg","fotos/nc-021-3.jpg"],faixa:"bebe",gen:"unissex"},
+  {id:"NC-021",nome:"Body trator",marca:"Dapeen",tam:"0-3 meses",preco:15,foto:"fotos/nc-021.jpg",fotos:["fotos/nc-021.jpg","fotos/nc-021-2.jpg","fotos/nc-021-3.jpg"],faixa:"bebe",gen:"unissex"},
   {id:"NC-011",nome:"Conjunto Carter's — camiseta pêssego + shorts xadrez",tam:"9-12 meses (12M)",preco:40,foto:"fotos/nc-011.jpg",faixa:"bebe",gen:"menino"},
   {id:"NC-013",nome:"Tênis Vans cano médio azul (com caixa)",tam:"Nº 19",preco:67,foto:"fotos/nc-013.jpg",faixa:"calcados",gen:"unissex"},
   {id:"NC-012",nome:"Tênis Vans colorido",tam:"Nº 20",preco:47,foto:"fotos/nc-012.jpg",faixa:"calcados",gen:"unissex"},
@@ -354,7 +354,7 @@ function render(){
   g.innerHTML=!lista.length?'<div class="vazio">Nenhuma pecinha com esse filtro por enquanto 🪺<button type="button" id="limpar">Ver todas</button></div>':lista.map(function(p){
     var no=saco.indexOf(p.id)>=0;
     var th=p.fotos&&p.fotos.length>1?'<div class="thumbs">'+p.fotos.map(function(u,k){return '<img src="'+u+'" alt="" loading="lazy" class="'+(k?'':'on')+'">'}).join("")+'</div>':"";
-    return '<div class="prod" data-pid="'+p.id+'"><img class="main" src="'+p.foto+'" alt="'+p.nome+'" loading="lazy">'+th+'<b>'+p.nome+'</b><span class="meta">Tam. '+p.tam+'</span><span class="preco">'+brl(p.preco)+'</span><button type="button" class="'+(no?"no":"")+'" data-id="'+p.id+'">'+(no?"Na sacolinha ✓ (tirar)":"Adicionar à sacolinha")+'</button></div>';
+    return '<div class="prod" data-pid="'+p.id+'"><img class="main" src="'+p.foto+'" alt="'+p.nome+'" loading="lazy">'+th+'<b>'+p.nome+'</b><span class="meta">Tam. '+p.tam+'</span>'+(p.marca?'<span class="meta">Marca: '+p.marca.replace(/&/g,"&amp;")+'</span>':"")+'<span class="preco">'+brl(p.preco)+'</span><button type="button" class="'+(no?"no":"")+'" data-id="'+p.id+'">'+(no?"Na sacolinha ✓ (tirar)":"Adicionar à sacolinha")+'</button></div>';
   }).join("");
   var itens=document.getElementById("sitens");
   if(saco.length){
