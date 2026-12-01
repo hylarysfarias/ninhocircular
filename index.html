@@ -65,7 +65,7 @@ p{margin:0 0 14px;color:var(--mut);font-weight:600}
 .prod button.no{background:transparent;color:var(--clay)}
 .prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
 @media(min-width:900px){.prods{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.prod{min-width:0}.prod b{overflow-wrap:anywhere}.thumbs{flex-wrap:wrap}
+.prod{min-width:0}.prod b{overflow-wrap:anywhere}
 html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:540px){.prod{padding:10px;gap:6px}.prod b{font-size:.9rem}.prod .preco{font-size:1.05rem}.prod button{font-size:.82rem;padding:8px 8px}}
 html{scroll-behavior:smooth}
@@ -352,7 +352,7 @@ function render(){
   document.getElementById("fcount").textContent=lista.length===1?"1 peça":lista.length+" peças";
   g.innerHTML=!lista.length?'<div class="vazio">Nenhuma pecinha com esse filtro por enquanto 🪺<button type="button" id="limpar">Ver todas</button></div>':lista.map(function(p){
     var no=saco.indexOf(p.id)>=0;
-    var th=p.fotos&&p.fotos.length>1?'<div class="thumbs">'+p.fotos.map(function(u,k){return '<img src="'+u+'" alt="" loading="lazy" class="'+(k?'':'on')+'">'}).join("")+'</div>':"";
+    var th=p.fotos&&p.fotos.length>1?'<div class="thumbs">'+p.fotos.slice(0,3).map(function(u,k){return '<img src="'+u+'" alt="" loading="lazy" class="'+(k?'':'on')+'">'}).join("")+'</div>':"";
     return '<div class="prod" data-pid="'+p.id+'"><img class="main" src="'+p.foto+'" alt="'+p.nome+'" loading="lazy">'+th+'<b>'+p.nome+'</b><span class="meta">Tam. '+p.tam+'</span>'+(p.estado?'<span class="meta">Estado: '+p.estado+'</span>':"")+(p.marca?'<span class="meta">Marca: '+p.marca.replace(/&/g,"&amp;")+'</span>':"")+'<span class="preco">'+brl(p.preco)+'</span><button type="button" class="'+(no?"no":"")+'" data-id="'+p.id+'">'+(no?"Na sacolinha ✓ (tirar)":"Adicionar à sacolinha")+'</button></div>';
   }).join("");
   var itens=document.getElementById("sitens");
