@@ -423,6 +423,26 @@ document.getElementById("szap").addEventListener("click",function(){
 });
 try{document.getElementById("snome").value=localStorage.getItem("ninho-nome")||""}catch(e){}
 render();
+(function(){
+  var U="https://wyjqgezuxygpprbwmzif.supabase.co",K="sb_publishable_OESOkuT-c_34VA0pPxvOPQ_Mzwmw2_a";
+  function lim(v){return String(v==null?"":v).replace(/[<>"]/g,"")}
+  function faixa(t,c){t=String(t||"");
+    if(c==="Calçado"||/^N[ºo°]/.test(t))return "calcados";
+    if(/^RN|mes/i.test(t))return "bebe";
+    var n=parseInt(t,10);return n>=3?"3-6":"1-2"}
+  fetch(U+"/rest/v1/vitrine?select=*&order=criado.desc",{headers:{apikey:K,Authorization:"Bearer "+K}})
+  .then(function(r){return r.ok?r.json():null}).then(function(rows){
+    if(!rows||!rows.length)return;
+    var novo=rows.filter(function(r){return r.codigo&&r.fotos&&r.fotos.length&&Number(r.preco)>0}).map(function(r){
+      var f=r.fotos.map(lim);
+      return {id:lim(r.codigo),nome:lim(r.nome),marca:lim(r.marca),estado:lim(r.estado),tam:lim(r.tamanho),preco:Number(r.preco),foto:f[0],fotos:f,faixa:faixa(r.tamanho,r.categoria),gen:String(r.gen||"unissex").toLowerCase()}});
+    if(!novo.length)return;
+    PECAS.length=0;[].push.apply(PECAS,novo);
+    var salvo=[];try{salvo=JSON.parse(localStorage.getItem("ninho-sacolinha")||"[]")}catch(e){}
+    saco=salvo.filter(function(id){return PECAS.some(function(p){return p.id===id})});
+    fGen=[];fFaixa=[];render();
+  }).catch(function(){});
+})();
 </script>
 
 <footer>

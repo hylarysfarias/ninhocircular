@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Estoque · Ninho Circular</title>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF0E4;--card:#FFF8EF;--ink:#4A3A2C;--mut:#8A7762;--olive:#6F7955;--on:#FFF8EF;--sage:#8B9468;--clay:#B5623F;--onc:#FFF8EF;--sand:#D79E35;--tag:#EBD2AE;--sandbg:#F3DFC3;--line:#EBD9C3;--blob:#E9C27A;--blob2:#D79A7C;color-scheme:light}
+*,*::before,*::after{box-sizing:border-box}
+html,body{overflow-x:clip;max-width:100%}
+body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:400 16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
+[hidden]{display:none!important}
+.hero{position:relative;background:var(--olive);color:var(--on);text-align:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 20px;margin-bottom:34px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:14px;background:radial-gradient(circle at 13px 0,var(--olive) 12.5px,transparent 13.5px) 0 0/26px 14px repeat-x}
+h1{font:600 1.7rem/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.22em;text-indent:.22em;margin:0}
+.tag{font:600 1.4rem/1.2 "Dancing Script","Segoe Script",cursive;color:var(--tag);margin:2px 0 4px}
+.line{fill:none;stroke:var(--on);stroke-width:1.6;opacity:.75}
+.g1{fill:var(--on)}.g2{fill:var(--tag)}.pin{fill:var(--clay)}.stp{stroke:var(--clay);stroke-width:2.2;fill:none}
+.hero svg{display:block;margin:0 auto;width:100%;max-width:320px;height:auto}
+main{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.sub{margin:0 0 18px;color:var(--mut);font-size:.95rem;text-align:center}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:18px}
+.st{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px 16px;min-width:0}
+.st b{display:block;font:700 1.6rem/1.15 "Cormorant Garamond",Georgia,serif;color:var(--olive)}
+.st span{font-size:.85rem;color:var(--mut)}
+.st.big{grid-column:1/-1;background:var(--sandbg);border-color:transparent;position:relative}
+.st.big b{font-size:2.5rem}
+.st.big::after{content:"\2665";position:absolute;right:18px;top:10px;color:var(--clay);font-size:1.3rem}
+.pipe{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
+.pipe button{flex:1 0 auto;min-width:92px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.pipe button b{display:block;font:700 1.35rem/1.1 "Cormorant Garamond",Georgia,serif}
+.pipe button span{font-size:.8rem;color:var(--mut);white-space:nowrap}
+.pipe button span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--sc);margin-right:6px}
+.pipe button[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:var(--on)}
+.pipe button[aria-pressed="true"] span{color:var(--on)}
+.pipe button[aria-pressed="true"] span::before{box-shadow:0 0 0 2px var(--on)}
+input,select,textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;max-width:100%;min-width:0;min-height:44px}
+label{display:block;font-size:.85rem;color:var(--mut);margin-bottom:4px}
+details,.box{background:var(--card);border:1px solid var(--line);border-radius:20px;margin-bottom:14px;min-width:0;overflow:hidden}
+summary{padding:14px 18px;font:700 1.15rem "Cormorant Garamond",Georgia,serif;cursor:pointer;color:var(--clay)}
+summary::before{content:"\2661  "}
+form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;padding:0 16px 16px;min-width:0}
+form .w{grid-column:1/-1}
+form>div{min-width:0}
+form input,form select{height:48px;-webkit-appearance:none;appearance:none}
+form input[type=file]{height:auto;padding:10px}
+form select{background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat;padding-right:34px}
+form input[type=date]{display:block}
+.btn{background:var(--clay);color:var(--onc);border:0;border-radius:999px;padding:11px 22px;font:700 1rem Nunito,sans-serif;cursor:pointer;min-height:44px}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn[disabled]{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.it{background:var(--card);border:1px solid var(--line);border-left:6px solid var(--sc,var(--line));border-radius:18px;padding:12px 14px;min-width:0}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.top strong{font:700 1.2rem/1.2 "Cormorant Garamond",Georgia,serif;overflow-wrap:anywhere}
+.pr{font-weight:700;color:var(--clay);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chip{font-size:.8rem;background:var(--sandbg);border-radius:999px;padding:2px 10px;color:var(--mut)}
+.chip.ok{background:var(--olive);color:var(--on)}
+.chip.warn{background:var(--clay);color:var(--onc)}
+.obs{font-size:.88rem;color:var(--mut);margin:0 0 8px}
+.act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.act select{flex:1 1 120px}
+.act .btn{padding:8px 14px}
+.act2{display:flex;gap:8px;margin-top:8px}
+.act2 .btn{flex:1;text-align:center;text-decoration:none;font-size:.92rem;padding:9px 10px;display:inline-flex;align-items:center;justify-content:center}
+.empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:24px;text-align:center;color:var(--mut)}
+.note{font-size:.85rem;color:var(--mut);margin-top:18px;text-align:center;min-height:1.4em}
+.ph{width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line);cursor:zoom-in}
+.lb{position:fixed;inset:0;background:rgba(74,58,44,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}
+.lb.on{display:flex}
+.lb img{max-width:min(92vw,700px);max-height:85vh;border-radius:18px;border:4px solid var(--card);background:var(--card)}
+.lb .btn{position:absolute;top:18px;right:18px}
+.row{display:flex;gap:12px}.row>div{flex:1;min-width:0}
+.cod{font-size:.8rem;color:var(--mut)}
+.thumbs{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.th{position:relative;width:84px}
+.th img{width:84px;height:112px;object-fit:cover;border-radius:12px;border:1px solid var(--line);display:block}
+.th button{display:block;width:100%;margin-top:4px;font:600 .72rem Nunito,sans-serif;min-height:32px;border:1px solid var(--line);background:var(--card);border-radius:999px;color:var(--ink);cursor:pointer}
+.th .pp{display:block;text-align:center;font:700 .72rem Nunito,sans-serif;color:var(--olive);margin-top:4px;line-height:32px}
+.th .x{position:absolute;top:4px;right:4px;width:32px;height:32px;min-height:32px;margin:0;padding:0;border-radius:50%;font-size:1.1rem;line-height:1}
+.phw{position:relative}.row>.phw{flex:none}
+.nf{position:absolute;right:-4px;bottom:-4px;background:var(--clay);color:var(--onc);font:700 .72rem Nunito,sans-serif;border-radius:999px;padding:0 6px;min-width:20px;text-align:center}
+.minis{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
+.ph2{width:44px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;flex:none}
+.login{padding:18px 16px}
+.login h2{font:700 1.3rem "Cormorant Garamond",Georgia,serif;color:var(--clay);margin:0 0 10px}
+.login div{margin-bottom:10px}
+.barra{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px}
+.barra a{color:var(--olive);font-weight:700}
+.pad{padding:0 16px 16px}
+@media (min-width:900px){
+main{max-width:1100px}
+.stats{grid-template-columns:repeat(5,minmax(0,1fr))}
+.st.big{grid-column:auto}
+.st.big b{font-size:1.9rem}
+#list{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+form{grid-template-columns:repeat(4,minmax(0,1fr))}
+.pipe button{flex:1}
+}
+</style>
+</head>
+<body>
+<header class="hero">
+  <h1>NINHO CIRCULAR</h1>
+  <p class="tag">de um ninho pra outro &#9825;</p>
+  <svg viewBox="0 0 300 78" role="img" aria-label="Varal com body, meia e macacão">
+    <path class="line" d="M0 8 Q150 72 300 8"/>
+    <rect class="pin" x="58" y="25" width="4" height="9" rx="1"/><rect class="pin" x="148" y="36" width="4" height="9" rx="1"/><rect class="pin" x="238" y="25" width="4" height="9" rx="1"/>
+    <path class="g1" d="M50 34 L58 31 Q60 35 62 31 L70 34 L67 42 L64 40 L64 57 Q60 61 56 57 L56 40 L53 42 Z"/>
+    <path class="g1" d="M144 43 H156 V58 Q156 67 146 67 H137 Q133 67 133 63 Q133 59 137 59 H144 Z"/>
+    <path class="stp" d="M144 49 H156 M144 54 H156"/>
+    <path class="g2" d="M233 31 h3 v8 h8 v-8 h3 l5 14 h-3 l1 17 h-8 l-2 -10 l-2 10 h-8 l1 -17 h-3 z"/>
+  </svg>
+</header>
+<main>
+  <section id="login" class="box login" hidden>
+    <h2>Entrar no painel</h2>
+    <form id="fl" style="display:block;padding:0">
+      <div><label for="lemail">E-mail</label><input id="lemail" type="email" autocomplete="username" required></div>
+      <div><label for="lsenha">Senha</label><input id="lsenha" type="password" autocomplete="current-password" required></div>
+      <button class="btn" type="submit" id="lbtn">Entrar</button>
+    </form>
+    <p class="note" id="lmsg"></p>
+  </section>
+
+  <div id="app" hidden>
+  <div class="barra"><a href="./" target="_blank" rel="noopener">Ver o site ↗</a><button class="btn alt" type="button" id="sair">Sair</button></div>
+  <p class="sub">Painel de estoque: o que estiver “À venda” com foto e preço aparece no site na hora.</p>
+
+  <section class="stats" aria-label="Resumo">
+    <div class="st big"><b id="sPot">R$ 0,00</b><span>valor das peças em estoque (preço de venda)</span></div>
+    <div class="st"><b id="sInv">R$ 0,00</b><span>investido em estoque</span></div>
+    <div class="st"><b id="sLuc">R$ 0,00</b><span>lucro das vendidas</span></div>
+    <div class="st"><b id="sCst">R$ 0,00</b><span>custos gerais</span></div>
+    <div class="st"><b id="sRes">R$ 0,00</b><span>resultado (lucro − custos)</span></div>
+  </section>
+
+  <div class="pipe" id="pipe" role="group" aria-label="Filtrar por etapa"></div>
+
+  <details id="dform">
+    <summary id="ftitle">Nova peça</summary>
+    <form id="f">
+      <div class="w"><label for="nome">Peça</label><input id="nome" required maxlength="80" placeholder="Ex.: Macacão verde com botões"></div>
+      <div class="w"><label for="foto">Fotos da peça (a primeira é a principal; até 8)</label><input id="foto" type="file" accept="image/*" multiple><div id="thumbs" class="thumbs"></div></div>
+      <div><label for="tam">Tamanho</label><select id="tam"></select></div>
+      <div><label for="cat">Tipo</label><select id="cat"></select></div>
+      <div><label for="marca">Marca</label><input id="marca" maxlength="40"></div>
+      <div><label for="estado">Estado</label><select id="estado"></select></div>
+      <div><label for="cor">Cor</label><input id="cor" maxlength="40" placeholder="Ex.: verde-água"></div>
+      <div><label for="gen">Gênero</label><select id="gen"></select></div>
+      <div><label for="custo">Custo (R$)</label><input id="custo" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div><label for="preco">Preço de venda (R$)</label><input id="preco" type="number" min="0" step="0.01" inputmode="decimal"></div>
+      <div><label for="dcompra">Data da compra</label><input id="dcompra" type="date"></div>
+      <div><label for="canal">Vendida por</label><select id="canal"></select></div>
+      <div class="w"><label for="st">Etapa</label><select id="st"></select></div>
+      <div class="w"><label for="obs">Observações (só você vê)</label><input id="obs" maxlength="120" placeholder="Defeito, de quem comprou…"></div>
+      <div class="w act"><button class="btn" type="submit" id="save">Salvar peça</button><button class="btn alt" type="button" id="cancel" hidden>Cancelar</button></div>
+    </form>
+  </details>
+
+  <label for="q" style="position:absolute;left:-9999px">Buscar</label>
+  <input id="q" type="search" placeholder="Buscar por nome, tamanho, código ou tipo">
+  <ul id="list"></ul>
+
+  <details id="dcusto" style="margin-top:14px">
+    <summary>Custos gerais</summary>
+    <form id="fc">
+      <div class="w"><label for="cdesc">Descrição</label><input id="cdesc" required maxlength="80" placeholder="Ex.: 500 adesivos, sabão, frete do lote"></div>
+      <div><label for="cval">Valor (R$)</label><input id="cval" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+      <div><label for="cdata">Data</label><input id="cdata" type="date"></div>
+      <div class="w"><label for="ccat">Categoria</label><select id="ccat"></select></div>
+      <div class="w act"><button class="btn" type="submit" id="csave">Salvar custo</button><button class="btn alt" type="button" id="ccancel" hidden>Cancelar</button></div>
+    </form>
+    <ul id="clist" style="padding:0 16px 16px;margin:0"></ul>
+  </details>
+
+  <details id="dimp">
+    <summary>Importar do painel antigo</summary>
+    <div class="pad">
+      <p class="obs">No painel antigo, toque em “Exportar tudo” e escolha aqui o arquivo baixado. Peças que já estão aqui não são duplicadas.</p>
+      <input id="imp" type="file" accept=".json,application/json">
+      <p class="obs" id="impmsg" style="margin-top:8px"></p>
+    </div>
+  </details>
+
+  <p class="note" id="mode" role="status"></p>
+  </div>
+  <div class="lb" id="lb" role="dialog" aria-label="Foto ampliada"><button class="btn" type="button">Fechar</button><img id="lbimg" alt="Foto da peça ampliada"></div>
+</main>
+
+<script src="vendor/supabase.js"></script>
+<script>
+const SB_URL='https://wyjqgezuxygpprbwmzif.supabase.co',SB_KEY='sb_publishable_OESOkuT-c_34VA0pPxvOPQ_Mzwmw2_a';
+const sb=supabase.createClient(SB_URL,SB_KEY);
+const PUB=SB_URL+'/storage/v1/object/public/fotos/';
+// fotos que já estão publicadas como arquivos do site (melhor qualidade que as do painel antigo)
+const SITE={'NC-011':1,'NC-012':1,'NC-013':1,'NC-014':1,'NC-021':3,'NC-022':4,'NC-023':3,'NC-024':2,'NC-025':4,'NC-026':3};
+const siteFotos=c=>{const n=SITE[c]||0,b='fotos/'+String(c).toLowerCase();return Array.from({length:n},(_,k)=>b+(k?'-'+(k+1):'')+'.jpg')};
+
+const STATUS=['Comprada','Higienizando','À venda','Vendida','Marketing'];
+const TAMS=['RN','0-3 meses','3-6 meses','6-9 meses','9-12 meses','1 ano','2 anos','3 anos','4 anos','5 anos','6 anos','Nº 14','Nº 15','Nº 16','Nº 17','Nº 18','Nº 19','Nº 20','Nº 21','Nº 22','Nº 23','Nº 24','Nº 25','Nº 26','Nº 27','Nº 28','Nº 29','Nº 30'];
+const CATS=['Body','Conjunto','Macacão','Vestido','Calça ou short','Camiseta ou blusa','Casaco','Calçado','Acessório','Outro'];
+const ESTADOS=['Novo','Ótimo','Muito bom','Bom, com sinais de uso'];const CANAIS=['—','Instagram','WhatsApp','Presencial','Outro'];
+const CCATS=['Insumos','Embalagem','Frete','Marketing','Taxas','Equipamento','Outro'];
+const MAXF=8;
+const $=id=>document.getElementById(id);
+const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fd=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR'):'';
+const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const sc=s=>'var('+['--sand','--sage','--olive','--clay','--blob2'][STATUS.indexOf(s)]+')';
+const msg=t=>{$('mode').textContent=t||''};
+const err=e=>(e&&e.message)?' ('+e.message+')':'';
+const novoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+const fotosDe=i=>Array.isArray(i.fotos)?i.fotos:[];
+const noSite=i=>i.status==='À venda'&&fotosDe(i).length>0&&Number(i.preco)>0;
+const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');return '🪺 *'+i.nome+'*\n'+dts+'\n💰 '+brl(i.preco)+'\n\nQuer essa pecinha? É só responder aqui! 💛'};
+function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
+fill('tam',TAMS);fill('cat',CATS);fill('st',STATUS);fill('estado',ESTADOS);$('estado').value=ESTADOS[1];fill('canal',CANAIS);fill('gen',['Unissex','Menina','Menino']);fill('ccat',CCATS);
+
+let items=[],custos=[],filter='Todas',editing=null,pendingDel=null,pendingDelC=null,editingC=null;
+let fotos=[]; // {src, blob?}  (src = URL salva ou prévia local)
+
+/* ---------- fotos ---------- */
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('foto'))};im.onload=()=>{const s=Math.min(1,1400/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);c.toBlob(b=>b?ok(b):no(new Error('foto')),'image/jpeg',.85)};im.src=u})}
+function dataBlob(f){const h=f.slice(0,f.indexOf(',')),bin=atob(f.slice(f.indexOf(',')+1)),a=new Uint8Array(bin.length);for(let j=0;j<bin.length;j++)a[j]=bin.charCodeAt(j);return new Blob([a],{type:h.slice(5,h.indexOf(';'))||'image/jpeg'})}
+async function upFoto(id,blob,k){const path=id+'/'+Date.now().toString(36)+'-'+k+'.jpg';const r=await sb.storage.from('fotos').upload(path,blob,{contentType:'image/jpeg',cacheControl:'31536000'});if(r.error)throw r.error;return PUB+path}
+async function delFotos(urls){const ps=urls.filter(u=>u.indexOf(PUB)===0).map(u=>decodeURIComponent(u.slice(PUB.length)));if(ps.length){try{await sb.storage.from('fotos').remove(ps)}catch(e){}}}
+$('foto').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';let ign=0;for(const f of fs){if(fotos.length>=MAXF){ign++;continue}try{const b=await shrink(f);fotos.push({src:URL.createObjectURL(b),blob:b})}catch(x){msg('Não foi possível ler uma das fotos.')}}if(ign)msg('Máximo de '+MAXF+' fotos por peça.');renderThumbs()});
+function renderThumbs(){$('thumbs').innerHTML=fotos.map((f,k)=>'<div class="th"><img alt="Foto '+(k+1)+'" src="'+esc(f.src)+'">'+(k===0?'<span class="pp">Principal</span>':'<button type="button" data-p="'+k+'">Principal</button>')+'<button type="button" class="x" data-x="'+k+'" aria-label="Remover foto '+(k+1)+'">×</button></div>').join('')}
+$('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!=null)fotos.splice(+b.dataset.x,1);else if(b.dataset.p!=null){const s=fotos.splice(+b.dataset.p,1)[0];fotos.unshift(s)}renderThumbs()});
+
+/* ---------- dados ---------- */
+async function carregar(){
+  msg('Carregando…');
+  const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
+  if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
+  items=a.data||[];custos=b.data||[];msg('Tudo salvo e sincronizado com o site.');render();
+}
+async function salvarPeca(it){const r=await sb.from('pecas').upsert(it);if(r.error)throw r.error;const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);render()}
+async function removerPeca(it){const r=await sb.from('pecas').delete().eq('id',it.id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}await delFotos(fotosDe(it));items=items.filter(x=>x.id!==it.id);render()}
+const proxCodigo=()=>'NC-'+String(items.reduce((a,i)=>Math.max(a,parseInt((i.codigo||'').slice(3))||0),0)+1).padStart(3,'0');
+
+function render(){
+  const stock=items.filter(i=>i.status!=='Vendida'&&i.status!=='Marketing'),sold=items.filter(i=>i.status==='Vendida');
+  const n=v=>Number(v)||0;
+  $('sPot').textContent=brl(stock.reduce((a,i)=>a+n(i.preco),0));
+  $('sInv').textContent=brl(stock.reduce((a,i)=>a+n(i.custo),0));
+  const lucTot=sold.reduce((a,i)=>a+n(i.preco)-n(i.custo),0),cstTot=custos.reduce((a,c)=>a+n(c.valor),0);
+  $('sLuc').textContent=brl(lucTot);$('sCst').textContent=brl(cstTot);$('sRes').textContent=brl(lucTot-cstTot);
+  $('pipe').innerHTML=['Todas',...STATUS].map(t=>{const q=t==='Todas'?items.length:items.filter(i=>i.status===t).length;
+    return '<button type="button" style="--sc:'+(t==='Todas'?'var(--mut)':sc(t))+'" data-f="'+esc(t)+'" aria-pressed="'+(filter===t)+'"><b>'+q+'</b><span>'+esc(t)+'</span></button>'}).join('');
+  const q=$('q').value.trim().toLowerCase();
+  const rows=items.filter(i=>(filter==='Todas'||i.status===filter)&&(!q||[i.nome,i.tamanho,i.categoria,i.obs,i.marca,i.cor,i.gen,i.codigo].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0));
+  $('list').innerHTML=rows.length?rows.map(i=>{
+    const L=fotosDe(i),luc=n(i.preco)-n(i.custo);
+    return '<li class="it" style="--sc:'+sc(i.status)+'" data-id="'+esc(i.id)+'"><div class="row">'+(L.length?'<div class="phw"><img class="ph" alt="" loading="lazy" src="'+esc(L[0])+'">'+(L.length>1?'<span class="nf">'+L.length+'</span>':'')+'</div>':'')+'<div><div class="top"><strong>'+esc(i.nome)+'</strong><span class="pr">'+brl(i.preco)+'</span></div><div class="cod">'+esc([i.codigo,i.marca].filter(Boolean).join(', '))+'</div></div></div>'+
+    (L.length>1?'<div class="minis">'+L.slice(1).map(s=>'<img class="ph2" alt="" loading="lazy" src="'+esc(s)+'">').join('')+'</div>':'')+
+    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site</span>':(i.status==='À venda'?'<span class="chip warn">fora do site: falta '+(L.length?'preço':'foto')+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+
+    (n(i.preco)?'<span class="chip">'+(i.status==='Vendida'?'lucro ':'lucro previsto ')+brl(luc)+'</span>':'')+'</div>'+
+    (i.obs?'<p class="obs">'+esc(i.obs)+'</p>':'')+
+    '<div class="act"><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select>'+
+    '<button class="btn alt" type="button" data-a="ed">Editar</button>'+
+    '<button class="btn alt" type="button" data-a="del">'+(pendingDel===i.id?'Confirmar exclusão':'Excluir')+'</button></div>'+
+    '<div class="act2"><a class="btn alt" href="https://wa.me/?text='+encodeURIComponent(zapText(i))+'" target="_blank" rel="noopener">📲 Vender no WhatsApp</a>'+(L.length?'<button class="btn alt" type="button" data-a="foto">⬇️ Fotos</button>':'')+'</div></li>'}).join('')
+    :'<li class="empty">'+(items.length?'Nenhuma peça nesta etapa ou busca.':'Nenhuma peça ainda. Abra “Nova peça” e cadastre a primeira.')+'</li>';
+  $('clist').innerHTML=custos.length?custos.slice().sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(c=>'<li class="it" style="--sc:var(--mut)"><div class="top"><strong>'+esc(c.descricao)+'</strong><span class="pr">'+brl(c.valor)+'</span></div><div class="chips"><span class="chip">'+esc(c.categoria)+'</span>'+(c.data?'<span class="chip">'+fd(c.data)+'</span>':'')+'</div><div class="act"><button class="btn alt" type="button" data-ce="'+esc(c.id)+'">Editar</button><button class="btn alt" type="button" data-c="'+esc(c.id)+'">'+(pendingDelC===c.id?'Confirmar exclusão':'Excluir')+'</button></div></li>').join(''):'<li class="empty">Nenhum custo lançado ainda.</li>';
+}
+
+$('pipe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render()});
+$('q').addEventListener('input',render);
+$('list').addEventListener('change',async e=>{
+  if(e.target.dataset.a!=='st')return;
+  const it=items.find(x=>x.id===e.target.closest('li').dataset.id);if(!it)return;
+  const v=e.target.value;
+  try{await salvarPeca({...it,status:v,dvenda:v==='Vendida'?(it.dvenda||hoje()):null});msg(v==='À venda'?'Etapa salva. Se tiver foto e preço, já está no site.':'Etapa salva.')}
+  catch(x){msg('Não foi possível salvar'+err(x)+'.');render()}
+});
+$('list').addEventListener('click',e=>{
+  if((e.target.classList.contains('ph')||e.target.classList.contains('ph2'))&&e.target.src){$('lbimg').src=e.target.src;$('lb').classList.add('on');return}
+  const b=e.target.closest('button');if(!b)return;
+  const id=e.target.closest('li').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
+  if(b.dataset.a==='ed'){
+    editing=id;$('nome').value=it.nome;$('tam').value=it.tamanho;$('cat').value=it.categoria;
+    $('custo').value=Number(it.custo)||'';$('preco').value=Number(it.preco)||'';$('st').value=it.status;$('obs').value=it.obs||'';
+    $('marca').value=it.marca||'';$('cor').value=it.cor||'';$('gen').value=it.gen||'Unissex';$('estado').value=it.estado||ESTADOS[1];$('dcompra').value=it.dcompra||'';$('canal').value=it.canal||'—';
+    fotos=fotosDe(it).map(s=>({src:s}));renderThumbs();
+    $('ftitle').textContent='Editar peça';$('cancel').hidden=false;$('dform').open=true;$('dform').scrollIntoView({block:'start'});$('nome').focus();
+  }else if(b.dataset.a==='del'){
+    if(pendingDel===id){pendingDel=null;removerPeca(it)}else{pendingDel=id;render()}
+  }else if(b.dataset.a==='foto'){baixarFotos(it)}
+});
+async function baixarFotos(it){
+  try{
+    msg('Preparando fotos…');
+    const L=fotosDe(it),base=(it.codigo||'peca').toLowerCase(),files=[];
+    for(let k=0;k<L.length;k++){const bl=await (await fetch(L[k])).blob();files.push(new File([bl],base+(L.length>1?'-'+(k+1):'')+'.jpg',{type:'image/jpeg'}))}
+    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});msg('');return}
+    files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
+    msg('Fotos baixadas.');
+  }catch(e){msg(e&&e.name==='AbortError'?'':'Não deu para baixar. Toque e segure na foto para salvar.')}
+}
+function resetForm(){editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true}
+$('cancel').addEventListener('click',()=>{resetForm();$('dform').open=false});
+$('lb').addEventListener('click',()=>{$('lb').classList.remove('on');$('lbimg').removeAttribute('src')});
+$('f').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const nome=$('nome').value.trim();if(!nome)return;
+  const old=items.find(x=>x.id===editing),id=editing||novoId('p'),st=$('st').value;
+  $('save').disabled=true;$('save').textContent='Salvando…';
+  try{
+    const urls=[];
+    for(let k=0;k<fotos.length;k++){if(fotos[k].blob){msg('Enviando foto '+(k+1)+' de '+fotos.length+'…');urls.push(await upFoto(id,fotos[k].blob,k))}else urls.push(fotos[k].src)}
+    const it={id,codigo:old&&old.codigo?old.codigo:proxCodigo(),nome,tamanho:$('tam').value,categoria:$('cat').value,
+      marca:$('marca').value.trim(),estado:$('estado').value,cor:$('cor').value.trim(),gen:$('gen').value,
+      custo:parseFloat($('custo').value)||0,preco:parseFloat($('preco').value)||0,status:st,obs:$('obs').value.trim(),
+      dcompra:$('dcompra').value||null,dvenda:st==='Vendida'?((old&&old.dvenda)||hoje()):null,canal:$('canal').value,
+      fotos:urls,criado:old?old.criado:new Date().toISOString()};
+    await salvarPeca(it);
+    if(old)await delFotos(fotosDe(old).filter(u=>urls.indexOf(u)<0));
+    msg(noSite(it)?'Peça salva e já está no site.':'Peça salva.');
+    resetForm();$('dform').open=false;
+  }catch(x){msg('Não foi possível salvar'+err(x)+'. Tente de novo.')}
+  $('save').disabled=false;$('save').textContent='Salvar peça';
+});
+
+/* ---------- custos ---------- */
+function resetC(){editingC=null;$('fc').reset();$('cdata').value=hoje();$('csave').textContent='Salvar custo';$('ccancel').hidden=true}
+$('ccancel').addEventListener('click',resetC);
+$('clist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ce){const c=custos.find(x=>x.id===b.dataset.ce);if(!c)return;editingC=c.id;$('cdesc').value=c.descricao;$('cval').value=c.valor;$('cdata').value=c.data||'';$('ccat').value=c.categoria;$('csave').textContent='Salvar alterações';$('ccancel').hidden=false;$('fc').scrollIntoView({block:'center'});$('cdesc').focus();return}
+  const id=b.dataset.c;if(pendingDelC===id){pendingDelC=null;const r=await sb.from('custos').delete().eq('id',id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}custos=custos.filter(x=>x.id!==id);render()}else{pendingDelC=id;render()}});
+$('fc').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const oc=custos.find(x=>x.id===editingC);
+  const c={id:editingC||novoId('c'),descricao:$('cdesc').value.trim(),categoria:$('ccat').value,valor:parseFloat($('cval').value)||0,data:$('cdata').value||null,criado:oc?oc.criado:new Date().toISOString()};
+  if(!c.descricao)return;
+  const r=await sb.from('custos').upsert(c);if(r.error){msg('Não foi possível salvar o custo'+err(r.error)+'.');return}
+  custos=custos.filter(x=>x.id!==c.id);custos.push(c);resetC();render();msg('Custo salvo.');
+});
+
+/* ---------- importar do painel antigo ---------- */
+const iso=v=>typeof v==='number'?new Date(v).toISOString():(v||new Date().toISOString());
+$('imp').addEventListener('change',async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  const say=t=>{$('impmsg').textContent=t};
+  let d;try{d=JSON.parse(await f.text())}catch(x){say('Esse arquivo não é o backup do painel antigo.');return}
+  if(!d||!Array.isArray(d.pecas)){say('Esse arquivo não é o backup do painel antigo.');return}
+  const novas=d.pecas.filter(p=>!items.some(i=>i.id===p.id||(p.codigo&&i.codigo===p.codigo)));
+  let ok=0,falhas=[];
+  for(let k=0;k<novas.length;k++){
+    const p=novas[k];say('Importando '+(k+1)+' de '+novas.length+': '+(p.codigo||p.nome)+'…');
+    try{
+      const srcs=[p.foto].concat((d.fotos&&d.fotos[p.id])||[]).filter(s=>typeof s==='string'&&s.indexOf('data:')===0);
+      let urls=siteFotos(p.codigo);
+      if(urls.length<srcs.length){urls=[];for(let j=0;j<srcs.length;j++)urls.push(await upFoto(p.id,dataBlob(srcs[j]),j))}
+      await salvarPeca({id:p.id,codigo:p.codigo||proxCodigo(),nome:p.nome||'Sem nome',tamanho:p.tamanho||'',categoria:p.categoria||'',marca:p.marca||'',estado:p.estado||'',cor:p.cor||'',gen:p.gen||'Unissex',custo:Number(p.custo)||0,preco:Number(p.preco)||0,status:STATUS.indexOf(p.status)>=0?p.status:'Comprada',obs:p.obs||'',dcompra:p.dcompra||null,dvenda:p.dvenda||null,canal:p.canal||'—',fotos:urls,criado:iso(p.criado)});
+      ok++;
+    }catch(x){falhas.push(p.codigo||p.nome)}
+  }
+  let okc=0;
+  for(const c of (d.custos||[]).filter(c=>!custos.some(x=>x.id===c.id))){
+    const row={id:c.id,descricao:c.descricao||'',categoria:c.categoria||'Outro',valor:Number(c.valor)||0,data:c.data||null,criado:iso(c.criado)};
+    const r=await sb.from('custos').upsert(row);if(!r.error){custos.push(row);okc++}
+  }
+  render();
+  say(ok+' peça(s) e '+okc+' custo(s) importados.'+(d.pecas.length-novas.length?' '+(d.pecas.length-novas.length)+' já estavam aqui.':'')+(falhas.length?' Falharam: '+falhas.join(', ')+'. Escolha o arquivo de novo para tentar só essas.':''));
+});
+
+/* ---------- login ---------- */
+let dentro=false;
+function tela(s){$('login').hidden=!!s;$('app').hidden=!s;if(s&&!dentro){dentro=true;$('dcompra').value=hoje();$('cdata').value=hoje();render();carregar()}if(!s)dentro=false}
+$('fl').addEventListener('submit',async e=>{
+  e.preventDefault();$('lbtn').disabled=true;$('lmsg').textContent='Entrando…';
+  const r=await sb.auth.signInWithPassword({email:$('lemail').value.trim(),password:$('lsenha').value});
+  $('lbtn').disabled=false;$('lmsg').textContent=r.error?'E-mail ou senha não conferem.':'';
+});
+$('sair').addEventListener('click',()=>sb.auth.signOut());
+sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>tela(s),0)});
+sb.auth.getSession().then(r=>tela(r.data&&r.data.session));
+</script>
+</body>
+</html>
