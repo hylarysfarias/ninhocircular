@@ -53,8 +53,10 @@ p{margin:0 0 14px;color:var(--mut);font-weight:600}
 .prod .preco{margin-top:auto}
 .prod button{font:800 .95rem Nunito,sans-serif;border:2px solid var(--clay);background:var(--clay);color:#FBF0E4;border-radius:999px;padding:10px 14px;cursor:pointer;min-height:44px}
 .prod button.no{background:transparent;color:var(--clay)}
-.prods{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:14px}
-@media(min-width:900px){.prods{grid-template-columns:repeat(3,1fr)}}
+.prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+@media(min-width:900px){.prods{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.prod{min-width:0}.prod b{overflow-wrap:anywhere}.thumbs{flex-wrap:wrap}
+html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:540px){.prod{padding:10px;gap:6px}.prod b{font-size:.9rem}.prod .preco{font-size:1.05rem}.prod button{font-size:.82rem;padding:8px 8px}}
 html{scroll-behavior:smooth}
 section[id]{scroll-margin-top:112px}
