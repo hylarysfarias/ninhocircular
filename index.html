@@ -311,25 +311,29 @@ document.getElementById("prods").addEventListener("click",function(e){
   var lb=document.createElement("div");lb.className="lb";lb.setAttribute("role","dialog");lb.setAttribute("aria-label","Fotos da peça");
   lb.innerHTML='<div class="lbt"><span class="lbc"></span><button type="button" class="lbx" aria-label="Fechar">✕</button></div><div class="lbs"></div><button type="button" class="lbn p" aria-label="Anterior">‹</button><button type="button" class="lbn n" aria-label="Próxima">›</button>';
   document.body.appendChild(lb);
-  var sc=lb.querySelector(".lbs"),ct=lb.querySelector(".lbc"),n=0;
-  function idx(){return Math.round(sc.scrollLeft/sc.clientWidth)}
-  function upd(){ct.textContent=(idx()+1)+" / "+n}
-  function go(i){var w=i<0||i>=n;i=(i+n)%n;sc.scrollTo({left:i*sc.clientWidth,behavior:w?"auto":"smooth"})}
+  var sc=lb.querySelector(".lbs"),ct=lb.querySelector(".lbc"),n=0,tm=0;
+  function raw(){return Math.round(sc.scrollLeft/sc.clientWidth)}
+  function real(){return n>1?(raw()-1+n)%n:0}
+  function upd(){ct.textContent=(real()+1)+" / "+n}
+  function fix(){if(n<2)return;var r=raw();
+    if(r===0)sc.scrollLeft=n*sc.clientWidth;else if(r===n+1)sc.scrollLeft=sc.clientWidth}
+  function go(d){if(n<2)return;sc.scrollTo({left:(raw()+d)*sc.clientWidth,behavior:"smooth"})}
   function open(id,i){
     var p=PECAS.filter(function(x){return x.id===id})[0];if(!p)return;
     var l=p.fotos&&p.fotos.length?p.fotos:[p.foto];n=l.length;
-    sc.innerHTML=l.map(function(u){return '<img src="'+u+'" alt="'+p.nome.replace(/"/g,"&quot;")+'">'}).join("");
+    var t=n>1?[l[n-1]].concat(l,[l[0]]):l;
+    sc.innerHTML=t.map(function(u){return '<img src="'+u+'" alt="'+p.nome.replace(/"/g,"&quot;")+'">'}).join("");
     lb.classList.add("on");document.body.style.overflow="hidden";
-    sc.scrollLeft=i*sc.clientWidth;upd();
+    sc.scrollLeft=(n>1?i+1:0)*sc.clientWidth;upd();
   }
   function close(){lb.classList.remove("on");document.body.style.overflow="";sc.innerHTML=""}
-  sc.addEventListener("scroll",upd);
+  sc.addEventListener("scroll",function(){upd();clearTimeout(tm);tm=setTimeout(fix,140)});
   lb.querySelector(".lbx").addEventListener("click",close);
-  lb.querySelector(".p").addEventListener("click",function(){go(idx()-1)});
-  lb.querySelector(".n").addEventListener("click",function(){go(idx()+1)});
+  lb.querySelector(".p").addEventListener("click",function(){go(-1)});
+  lb.querySelector(".n").addEventListener("click",function(){go(1)});
   lb.addEventListener("click",function(e){if(e.target===lb||e.target===sc)close()});
   document.addEventListener("keydown",function(e){if(!lb.classList.contains("on"))return;
-    if(e.key==="Escape")close();else if(e.key==="ArrowLeft")go(idx()-1);else if(e.key==="ArrowRight")go(idx()+1)});
+    if(e.key==="Escape")close();else if(e.key==="ArrowLeft")go(-1);else if(e.key==="ArrowRight")go(1)});
   document.getElementById("prods").addEventListener("click",function(e){
     var m=e.target.closest("img.main");if(!m)return;
     var c=m.closest(".prod"),on=c.querySelector(".thumbs img.on"),i=0;
