@@ -91,6 +91,11 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template
 .nf{position:absolute;right:-4px;bottom:-4px;background:var(--clay);color:var(--onc);font:700 .72rem Nunito,sans-serif;border-radius:999px;padding:0 6px;min-width:20px;text-align:center}
 .minis{display:flex;gap:6px;margin-top:8px;overflow-x:auto}
 .ph2{width:44px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;flex:none}
+.sheet{position:fixed;inset:0;background:rgba(74,58,44,.6);display:none;align-items:flex-end;justify-content:center;z-index:55}
+.sheet.on{display:flex}
+.sheet>div{background:var(--card);width:100%;max-width:560px;max-height:85vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
+.sheet h2{font:700 1.25rem "Cormorant Garamond",Georgia,serif;color:var(--clay);margin:0 0 10px}
+.sheet button{display:block;width:100%;text-align:left;margin-bottom:8px;border-radius:14px;padding:11px 14px}
 .login{padding:18px 16px}
 .login h2{font:700 1.3rem "Cormorant Garamond",Georgia,serif;color:var(--clay);margin:0 0 10px}
 .login div{margin-bottom:10px}
@@ -194,6 +199,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
 
   <p class="note" id="mode" role="status"></p>
   </div>
+  <div class="sheet" id="cham" role="dialog" aria-label="Escolher chamada"><div><h2>Como abrir a mensagem?</h2><div id="chamL"></div><button class="btn alt" type="button" data-c="x" style="text-align:center">Cancelar</button></div></div>
   <div class="lb" id="lb" role="dialog" aria-label="Foto ampliada"><button class="btn" type="button">Fechar</button><img id="lbimg" alt="Foto da peça ampliada"></div>
 </main>
 
@@ -319,10 +325,21 @@ async function compartilhar(it,n,dados,pronto){
   catch(e){if(e&&e.name==='AbortError')msg('');else if(!jaTinha)msg('Foto pronta. Toque de novo no botão para enviar.');else return false}
   return true;
 }
-async function zap(it){
-  const txt=zapText(it),link='https://wa.me/?text='+encodeURIComponent(txt);
+const CHAMADAS=['Essa aqui é um achado! ✨','Olha o que acabou de chegar no ninho 🪺','Pecinha única, quem viu primeiro leva 👀','Essa não vai durar muito por aqui 💛','Achadinho do dia 🌿','Novidade saindo do forno 🧺','De um ninho pra outro: essa tá linda demais ♡','Pra quem ama marca boa pagando pouco 🏷️','Corre que é peça única! 🏃‍♀️','Garimpo fresquinho pra você 🪺'];
+let zapIt=null;
+$('chamL').innerHTML=CHAMADAS.map((c,k)=>'<button class="btn alt" type="button" data-c="'+k+'">'+esc(c)+'</button>').join('')+'<button class="btn alt" type="button" data-c="-1">Sem chamada (só os dados da peça)</button>';
+function zap(it){zapIt=it;if(fotosDe(it).length)arquivos(it,1).catch(()=>{});$('cham').classList.add('on')}
+$('cham').addEventListener('click',e=>{
+  const b=e.target.closest('button');
+  if(!b){if(e.target===$('cham'))$('cham').classList.remove('on');return}
+  $('cham').classList.remove('on');
+  const it=zapIt,k=b.dataset.c;zapIt=null;if(k==='x'||!it)return;
+  enviarZap(it,(CHAMADAS[+k]?CHAMADAS[+k]+'\n\n':'')+zapText(it));
+});
+async function enviarZap(it,txt){
+  const link='https://wa.me/?text='+encodeURIComponent(txt);
   if(!fotosDe(it).length){window.open(link,'_blank');return}
-  try{await navigator.clipboard.writeText(txt)}catch(e){}
+  try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
   try{if(await compartilhar(it,1,{text:txt},'Legenda copiada: se ela não aparecer no WhatsApp, é só colar.'))return}catch(e){}
   msg('Este navegador não envia a foto junto. Abrindo só o texto.');window.open(link,'_blank');
 }
