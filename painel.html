@@ -142,7 +142,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
 
   <div id="app" hidden>
   <div class="barra"><a href="./" target="_blank" rel="noopener">Ver o site ↗</a><button class="btn alt" type="button" id="sair">Sair</button></div>
-  <p class="sub">O que estiver “À venda” com foto e preço aparece no site na hora.</p>
+  <p class="sub">O que estiver “À venda” com foto e preço aparece no site na hora. Vendidas e de marketing aparecem como indisponíveis.</p>
 
   <section class="stats" aria-label="Resumo">
     <div class="st big"><b id="sPot">R$ 0,00</b><span>valor das peças em estoque (preço de venda)</span></div>
@@ -217,7 +217,7 @@ const siteFotos=c=>{const n=SITE[c]||0,b='fotos/'+String(c).toLowerCase();return
 
 const svg=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={zap:svg('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5A8.5 8.5 0 1 1 21 11.5z"/>'),down:svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),edit:svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'),del:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>')};
-const STATUS=['Comprada','Higienizando','À venda','Vendida','Marketing'];
+const STATUS=['Comprada','À venda','Vendida','Marketing'];
 const TAMS=['RN','0-3 meses','3-6 meses','6-9 meses','9-12 meses','1 ano','2 anos','3 anos','4 anos','5 anos','6 anos','Nº 14','Nº 15','Nº 16','Nº 17','Nº 18','Nº 19','Nº 20','Nº 21','Nº 22','Nº 23','Nº 24','Nº 25','Nº 26','Nº 27','Nº 28','Nº 29','Nº 30'];
 const CATS=['Body','Conjunto','Macacão','Vestido','Calça ou short','Camiseta ou blusa','Casaco','Calçado','Acessório','Outro'];
 const ESTADOS=['Novo','Ótimo','Muito bom','Bom, com sinais de uso'];const CANAIS=['—','Instagram','WhatsApp','Presencial','Outro'];
@@ -228,13 +228,13 @@ const brl=n=>(Number(n)||0).toLocaleString('pt-BR',{style:'currency',currency:'B
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fd=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR'):'';
 const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
-const sc=s=>'var('+['--sand','--sage','--olive','--clay','--blob2'][STATUS.indexOf(s)]+')';
+const sc=s=>'var('+({'Comprada':'--sand','À venda':'--olive','Vendida':'--clay','Marketing':'--blob2'}[s]||'--mut')+')';
 let msgT=0;const msg=t=>{$('mode').textContent=t||'';clearTimeout(msgT);if(t)msgT=setTimeout(()=>{$('mode').textContent=''},6000)};
 const err=e=>(e&&e.message)?' ('+e.message+')':'';
 const novoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const fotosDe=i=>Array.isArray(i.fotos)?i.fotos:[];
 let temCols=false;
-const vitr=i=>i.status==='À venda'||(temCols&&i.status==='Vendida');
+const vitr=i=>i.status==='À venda'||(temCols&&(i.status==='Vendida'||i.status==='Marketing'));
 const noSite=i=>vitr(i)&&fotosDe(i).length>0&&Number(i.preco)>0&&!i.oculta;
 const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');return '🪺 *'+i.nome+'*\n'+dts+'\n💰 '+brl(i.preco)+'\n\nQuer essa pecinha? É só responder aqui! 💛'};
 function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
@@ -257,7 +257,7 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=a.data||[];custos=b.data||[];temCols=items.some(i=>'oculta' in i);msg('');render();
+  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);custos=b.data||[];temCols=items.some(i=>'oculta' in i);msg('');render();
 }
 async function salvarPeca(it){const r=await sb.from('pecas').upsert(it);if(r.error)throw r.error;const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);render()}
 async function removerPeca(it){const r=await sb.from('pecas').delete().eq('id',it.id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}await delFotos(fotosDe(it));items=items.filter(x=>x.id!==it.id);render()}
@@ -280,7 +280,7 @@ function render(){
     const L=fotosDe(i),luc=n(i.preco)-n(i.custo);
     return '<li class="it" style="--sc:'+sc(i.status)+'" data-id="'+esc(i.id)+'"><div class="row">'+(L.length?'<div class="phw"><img class="ph" alt="" loading="lazy" src="'+esc(L[0])+'">'+(L.length>1?'<span class="nf">'+L.length+'</span>':'')+'</div>':'')+'<div><div class="top"><strong>'+esc(i.nome)+'</strong><span class="pr">'+brl(i.preco)+'</span></div><div class="cod">'+esc([i.codigo,i.marca].filter(Boolean).join(', '))+'</div></div></div>'+
     (L.length>1?'<div class="minis">'+L.slice(1).map(s=>'<img class="ph2" alt="" loading="lazy" src="'+esc(s)+'">').join('')+'</div>':'')+
-    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site'+(i.status==='Vendida'?' como indisponível':'')+'</span>'+(i.indisponivel&&i.status!=='Vendida'?'<span class="chip warn">indisponível</span>':''):(vitr(i)?'<span class="chip warn">fora do site: '+(i.oculta?'retirada por você':'falta '+(L.length?'preço':'foto'))+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+
+    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site'+(i.status!=='À venda'?' como indisponível':'')+'</span>'+(i.indisponivel&&i.status==='À venda'?'<span class="chip warn">indisponível</span>':''):(vitr(i)?'<span class="chip warn">fora do site: '+(i.oculta?'retirada por você':'falta '+(L.length?'preço':'foto'))+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+
     (n(i.preco)?'<span class="chip">'+(i.status==='Vendida'?'lucro ':'lucro previsto ')+brl(luc)+'</span>':'')+'</div>'+
     (i.obs?'<p class="obs">'+esc(i.obs)+'</p>':'')+
     '<div class="acts"><label class="etapa"><span>Etapa</span><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
@@ -299,7 +299,7 @@ $('list').addEventListener('change',async e=>{
   if(e.target.dataset.a!=='st')return;
   const it=items.find(x=>x.id===e.target.closest('li').dataset.id);if(!it)return;
   const v=e.target.value;
-  try{await salvarPeca({...it,status:v,dvenda:v==='Vendida'?(it.dvenda||hoje()):null});msg(v==='À venda'?'Etapa salva. Se tiver foto e preço, já está no site.':v==='Vendida'?'Vendida! Está na aba “Vendida” e segue no site como “Indisponível” até você tirar.':v==='Marketing'?'Etapa salva. A peça está na aba “Marketing”.':'Etapa salva.')}
+  try{await salvarPeca({...it,status:v,dvenda:v==='Vendida'?(it.dvenda||hoje()):null});msg(v==='À venda'?'Etapa salva. Se tiver foto e preço, já está no site.':v==='Vendida'?'Vendida! Está na aba “Vendida” e segue no site como “Indisponível” até você tirar.':v==='Marketing'?'Etapa salva. Está na aba “Marketing” e aparece no site como “Indisponível”.':'Etapa salva.')}
   catch(x){msg('Não foi possível salvar'+err(x)+'.');render()}
 });
 $('list').addEventListener('click',e=>{
