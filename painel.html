@@ -298,7 +298,7 @@ $('list').addEventListener('change',async e=>{
   if(e.target.dataset.a!=='st')return;
   const it=items.find(x=>x.id===e.target.closest('li').dataset.id);if(!it)return;
   const v=e.target.value;
-  try{await salvarPeca({...it,status:v,dvenda:v==='Vendida'?(it.dvenda||hoje()):null});msg(v==='À venda'?'Etapa salva. Se tiver foto e preço, já está no site.':'Etapa salva.')}
+  try{await salvarPeca({...it,status:v,dvenda:v==='Vendida'?(it.dvenda||hoje()):null});msg(v==='À venda'?'Etapa salva. Se tiver foto e preço, já está no site.':v==='Vendida'?'Vendida! Saiu do site e foi para a aba “Vendida”.':v==='Marketing'?'Etapa salva. A peça está na aba “Marketing”.':'Etapa salva.')}
   catch(x){msg('Não foi possível salvar'+err(x)+'.');render()}
 });
 $('list').addEventListener('click',e=>{
