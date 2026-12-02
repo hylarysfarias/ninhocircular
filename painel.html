@@ -15,13 +15,11 @@
 html,body{overflow-x:clip;max-width:100%}
 body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:400 16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:env(safe-area-inset-bottom,0px)}
 [hidden]{display:none!important}
-.hero{position:relative;background:var(--olive);color:var(--on);text-align:center;padding:calc(env(safe-area-inset-top,0px) + 22px) 16px 20px;margin-bottom:34px}
-.hero::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:14px;background:radial-gradient(circle at 13px 0,var(--olive) 12.5px,transparent 13.5px) 0 0/26px 14px repeat-x}
-h1{font:600 1.7rem/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.22em;text-indent:.22em;margin:0}
-.tag{font:600 1.4rem/1.2 "Dancing Script","Segoe Script",cursive;color:var(--tag);margin:2px 0 4px}
-.line{fill:none;stroke:var(--on);stroke-width:1.6;opacity:.75}
-.g1{fill:var(--on)}.g2{fill:var(--tag)}.pin{fill:var(--clay)}.stp{stroke:var(--clay);stroke-width:2.2;fill:none}
-.hero svg{display:block;margin:0 auto;width:100%;max-width:320px;height:auto}
+.hero{position:relative;background:var(--sandbg);text-align:center;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 12px;margin-bottom:34px}
+.hero::after{content:"";position:absolute;left:0;right:0;bottom:-13px;height:14px;background:radial-gradient(circle at 13px 0,var(--sandbg) 12.5px,transparent 13.5px) 0 0/26px 14px repeat-x}
+.vh{position:absolute;left:-9999px}
+.selo{display:block;margin:0 auto;width:150px;height:150px}
+.tag{font:600 1.35rem/1.2 "Dancing Script","Segoe Script",cursive;color:var(--clay);margin:2px 0 0}
 main{max-width:640px;margin:0 auto;padding:0 16px 48px}
 .sub{margin:0 0 18px;color:var(--mut);font-size:.95rem;text-align:center}
 .stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-bottom:18px}
@@ -127,16 +125,9 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
 </head>
 <body>
 <header class="hero">
-  <h1>NINHO CIRCULAR</h1>
-  <p class="tag">de um ninho pra outro &#9825;</p>
-  <svg viewBox="0 0 300 78" role="img" aria-label="Varal com body, meia e macacão">
-    <path class="line" d="M0 8 Q150 72 300 8"/>
-    <rect class="pin" x="58" y="25" width="4" height="9" rx="1"/><rect class="pin" x="148" y="36" width="4" height="9" rx="1"/><rect class="pin" x="238" y="25" width="4" height="9" rx="1"/>
-    <path class="g1" d="M50 34 L58 31 Q60 35 62 31 L70 34 L67 42 L64 40 L64 57 Q60 61 56 57 L56 40 L53 42 Z"/>
-    <path class="g1" d="M144 43 H156 V58 Q156 67 146 67 H137 Q133 67 133 63 Q133 59 137 59 H144 Z"/>
-    <path class="stp" d="M144 49 H156 M144 54 H156"/>
-    <path class="g2" d="M233 31 h3 v8 h8 v-8 h3 l5 14 h-3 l1 17 h-8 l-2 -10 l-2 10 h-8 l1 -17 h-3 z"/>
-  </svg>
+  <h1 class="vh">Ninho Circular</h1>
+  <img class="selo" src="selo.png" alt="Ninho Circular" width="150" height="150">
+  <p class="tag">painel de estoque</p>
 </header>
 <main>
   <section id="login" class="box login" hidden>
@@ -151,7 +142,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
 
   <div id="app" hidden>
   <div class="barra"><a href="./" target="_blank" rel="noopener">Ver o site ↗</a><button class="btn alt" type="button" id="sair">Sair</button></div>
-  <p class="sub">Painel de estoque: o que estiver “À venda” com foto e preço aparece no site na hora.</p>
+  <p class="sub">O que estiver “À venda” com foto e preço aparece no site na hora.</p>
 
   <section class="stats" aria-label="Resumo">
     <div class="st big"><b id="sPot">R$ 0,00</b><span>valor das peças em estoque (preço de venda)</span></div>
