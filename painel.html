@@ -248,7 +248,7 @@ const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!==
 function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
 fill('tam',TAMS);fill('cat',CATS);fill('st',STATUS);fill('estado',ESTADOS);$('estado').value=ESTADOS[1];fill('canal',CANAIS);fill('gen',['Unissex','Menina','Menino']);fill('ccat',CCATS);
 
-let items=[],custos=[],filter='Todas',editing=null,pendingDel=null,pendingDelC=null,editingC=null;
+let items=[],custos=[],filter='Em estoque',editing=null,pendingDel=null,pendingDelC=null,editingC=null;
 let fotos=[]; // {src, blob?}  (src = URL salva ou prévia local)
 
 /* ---------- fotos ---------- */
@@ -271,6 +271,7 @@ async function salvarPeca(it){const r=await sb.from('pecas').upsert(it);if(r.err
 async function removerPeca(it){const r=await sb.from('pecas').delete().eq('id',it.id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}await delFotos(fotosDe(it));items=items.filter(x=>x.id!==it.id);render()}
 const proxCodigo=()=>'NC-'+String(items.reduce((a,i)=>Math.max(a,parseInt((i.codigo||'').slice(3))||0),0)+1).padStart(3,'0');
 
+const naAba=(i,t)=>t==='Todas'||(t==='Em estoque'?i.status!=='Vendida'&&i.status!=='Marketing':i.status===t);
 function render(){
   const stock=items.filter(i=>i.status!=='Vendida'&&i.status!=='Marketing'),sold=items.filter(i=>i.status==='Vendida');
   const n=v=>Number(v)||0;
@@ -278,10 +279,10 @@ function render(){
   $('sInv').textContent=brl(stock.reduce((a,i)=>a+n(i.custo),0));
   const lucTot=sold.reduce((a,i)=>a+n(i.preco)-n(i.custo),0),cstTot=custos.reduce((a,c)=>a+n(c.valor),0);
   $('sLuc').textContent=brl(lucTot);$('sCst').textContent=brl(cstTot);$('sRes').textContent=brl(lucTot-cstTot);
-  $('pipe').innerHTML=['Todas',...STATUS].map(t=>{const q=t==='Todas'?items.length:items.filter(i=>i.status===t).length;
-    return '<button type="button" style="--sc:'+(t==='Todas'?'var(--mut)':sc(t))+'" data-f="'+esc(t)+'" aria-pressed="'+(filter===t)+'"><b>'+q+'</b><span>'+esc(t)+'</span></button>'}).join('');
+  $('pipe').innerHTML=['Em estoque',...STATUS,'Todas'].map(t=>{const q=items.filter(i=>naAba(i,t)).length;
+    return '<button type="button" style="--sc:'+(STATUS.indexOf(t)<0?'var(--mut)':sc(t))+'" data-f="'+esc(t)+'" aria-pressed="'+(filter===t)+'"><b>'+q+'</b><span>'+esc(t)+'</span></button>'}).join('');
   const q=$('q').value.trim().toLowerCase();
-  const rows=items.filter(i=>(filter==='Todas'||i.status===filter)&&(!q||[i.nome,i.tamanho,i.categoria,i.obs,i.marca,i.cor,i.gen,i.codigo].join(' ').toLowerCase().includes(q)))
+  const rows=items.filter(i=>naAba(i,filter)&&(!q||[i.nome,i.tamanho,i.categoria,i.obs,i.marca,i.cor,i.gen,i.codigo].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0));
   $('list').innerHTML=rows.length?rows.map(i=>{
     const L=fotosDe(i),luc=n(i.preco)-n(i.custo);
