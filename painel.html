@@ -72,6 +72,8 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template
 .act2 .btn{flex:1;text-align:center;text-decoration:none;font-size:.92rem;padding:9px 10px;display:inline-flex;align-items:center;justify-content:center}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:24px;text-align:center;color:var(--mut)}
 .note{font-size:.85rem;color:var(--mut);margin-top:18px;text-align:center;min-height:1.4em}
+#mode{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:60;margin:0 auto;max-width:520px;background:var(--ink);color:var(--on);border-radius:14px;padding:10px 14px;min-height:0;box-shadow:0 4px 16px rgba(0,0,0,.25)}
+#mode:empty{display:none}
 .ph{width:72px;height:72px;border-radius:14px;object-fit:cover;flex:none;background:var(--bg);border:1px solid var(--line);cursor:zoom-in}
 .lb{position:fixed;inset:0;background:rgba(74,58,44,.78);display:none;align-items:center;justify-content:center;z-index:50;padding:20px;cursor:zoom-out}
 .lb.on{display:flex}
@@ -216,7 +218,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const fd=d=>d?new Date(d+'T12:00:00').toLocaleDateString('pt-BR'):'';
 const hoje=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
 const sc=s=>'var('+['--sand','--sage','--olive','--clay','--blob2'][STATUS.indexOf(s)]+')';
-const msg=t=>{$('mode').textContent=t||''};
+let msgT=0;const msg=t=>{$('mode').textContent=t||'';clearTimeout(msgT);if(t)msgT=setTimeout(()=>{$('mode').textContent=''},6000)};
 const err=e=>(e&&e.message)?' ('+e.message+')':'';
 const novoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const fotosDe=i=>Array.isArray(i.fotos)?i.fotos:[];
@@ -270,7 +272,7 @@ function render(){
     '<div class="act"><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select>'+
     '<button class="btn alt" type="button" data-a="ed">Editar</button>'+
     '<button class="btn alt" type="button" data-a="del">'+(pendingDel===i.id?'Confirmar exclusão':'Excluir')+'</button></div>'+
-    '<div class="act2"><a class="btn alt" href="https://wa.me/?text='+encodeURIComponent(zapText(i))+'" target="_blank" rel="noopener">📲 Vender no WhatsApp</a>'+(L.length?'<button class="btn alt" type="button" data-a="foto">⬇️ Fotos</button>':'')+'</div></li>'}).join('')
+    '<div class="act2"><button class="btn alt" type="button" data-a="zap">📲 Vender no WhatsApp</button>'+(L.length?'<button class="btn alt" type="button" data-a="foto">⬇️ Fotos</button>':'')+'</div></li>'}).join('')
     :'<li class="empty">'+(items.length?'Nenhuma peça nesta etapa ou busca.':'Nenhuma peça ainda. Abra “Nova peça” e cadastre a primeira.')+'</li>';
   $('clist').innerHTML=custos.length?custos.slice().sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(c=>'<li class="it" style="--sc:var(--mut)"><div class="top"><strong>'+esc(c.descricao)+'</strong><span class="pr">'+brl(c.valor)+'</span></div><div class="chips"><span class="chip">'+esc(c.categoria)+'</span>'+(c.data?'<span class="chip">'+fd(c.data)+'</span>':'')+'</div><div class="act"><button class="btn alt" type="button" data-ce="'+esc(c.id)+'">Editar</button><button class="btn alt" type="button" data-c="'+esc(c.id)+'">'+(pendingDelC===c.id?'Confirmar exclusão':'Excluir')+'</button></div></li>').join(''):'<li class="empty">Nenhum custo lançado ainda.</li>';
 }
@@ -297,16 +299,39 @@ $('list').addEventListener('click',e=>{
   }else if(b.dataset.a==='del'){
     if(pendingDel===id){pendingDel=null;removerPeca(it)}else{pendingDel=id;render()}
   }else if(b.dataset.a==='foto'){baixarFotos(it)}
+  else if(b.dataset.a==='zap'){zap(it)}
 });
+const cacheF={};
+async function arquivos(it,n){
+  const L=fotosDe(it).slice(0,n),k=it.id+'|'+L.join('|');
+  if(cacheF[k])return cacheF[k];
+  const base=(it.codigo||'peca').toLowerCase(),files=[];
+  for(let j=0;j<L.length;j++){const bl=await (await fetch(L[j])).blob();files.push(new File([bl],base+(L.length>1?'-'+(j+1):'')+'.jpg',{type:'image/jpeg'}))}
+  return cacheF[k]=files;
+}
+// O iPhone só abre o menu de compartilhar logo após o toque: se as fotos ainda não estavam prontas, pede um segundo toque.
+async function compartilhar(it,n,dados,pronto){
+  const k=it.id+'|'+fotosDe(it).slice(0,n).join('|'),jaTinha=!!cacheF[k];
+  if(!jaTinha)msg('Preparando foto…');
+  const files=await arquivos(it,n);
+  if(!(navigator.canShare&&navigator.canShare({files})))return false;
+  try{await navigator.share({...dados,files});msg(pronto||'')}
+  catch(e){if(e&&e.name==='AbortError')msg('');else if(!jaTinha)msg('Foto pronta. Toque de novo no botão para enviar.');else return false}
+  return true;
+}
+async function zap(it){
+  const txt=zapText(it),link='https://wa.me/?text='+encodeURIComponent(txt);
+  if(!fotosDe(it).length){window.open(link,'_blank');return}
+  try{await navigator.clipboard.writeText(txt)}catch(e){}
+  try{if(await compartilhar(it,1,{text:txt},'Legenda copiada: se ela não aparecer no WhatsApp, é só colar.'))return}catch(e){}
+  msg('Este navegador não envia a foto junto. Abrindo só o texto.');window.open(link,'_blank');
+}
 async function baixarFotos(it){
   try{
-    msg('Preparando fotos…');
-    const L=fotosDe(it),base=(it.codigo||'peca').toLowerCase(),files=[];
-    for(let k=0;k<L.length;k++){const bl=await (await fetch(L[k])).blob();files.push(new File([bl],base+(L.length>1?'-'+(k+1):'')+'.jpg',{type:'image/jpeg'}))}
-    if(navigator.canShare&&navigator.canShare({files})){await navigator.share({files});msg('');return}
-    files.forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
+    if(await compartilhar(it,MAXF,{}))return;
+    (await arquivos(it,MAXF)).forEach(f=>{const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove()});
     msg('Fotos baixadas.');
-  }catch(e){msg(e&&e.name==='AbortError'?'':'Não deu para baixar. Toque e segure na foto para salvar.')}
+  }catch(e){msg('Não deu para baixar. Toque e segure na foto para salvar.')}
 }
 function resetForm(){editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true}
 $('cancel').addEventListener('click',()=>{resetForm();$('dform').open=false});
