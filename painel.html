@@ -68,6 +68,17 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template
 .act{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .act select{flex:1 1 120px}
 .act .btn{padding:8px 14px}
+.acts{display:grid;gap:8px;margin-top:10px;grid-template-columns:minmax(0,1fr)}
+.etapa{display:flex;align-items:center;gap:10px;margin:0}
+.etapa span{font-size:.8rem;color:var(--mut);flex:none}
+.etapa select{flex:1;height:44px;-webkit-appearance:none;appearance:none;border:1.5px solid var(--sc,var(--line));background-color:var(--card);font-weight:700;border-radius:12px;padding:0 34px 0 12px;background-image:linear-gradient(45deg,transparent 50%,var(--mut) 50%),linear-gradient(135deg,var(--mut) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.bz,.bt{display:flex;align-items:center;justify-content:center;gap:8px;border:0;cursor:pointer;font:700 .95rem Nunito,sans-serif;white-space:nowrap}
+.bz{background:var(--olive);color:var(--on);border-radius:14px;min-height:48px;width:100%}
+.trio{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
+.bt{background:var(--sandbg);color:var(--ink);border-radius:12px;min-height:44px;font-size:.9rem;padding:0 6px}
+.bt.del{background:transparent;color:var(--clay);box-shadow:inset 0 0 0 1px var(--line)}
+.bt.del.on{background:var(--clay);color:var(--onc);box-shadow:none}
+.bz svg,.bt svg{flex:none}
 .act2{display:flex;gap:8px;margin-top:8px}
 .act2 .btn{flex:1;text-align:center;text-decoration:none;font-size:.92rem;padding:9px 10px;display:inline-flex;align-items:center;justify-content:center}
 .empty{background:var(--card);border:1px dashed var(--line);border-radius:18px;padding:24px;text-align:center;color:var(--mut)}
@@ -212,6 +223,8 @@ const PUB=SB_URL+'/storage/v1/object/public/fotos/';
 const SITE={'NC-011':1,'NC-012':1,'NC-013':1,'NC-014':1,'NC-021':3,'NC-022':4,'NC-023':3,'NC-024':2,'NC-025':4,'NC-026':3};
 const siteFotos=c=>{const n=SITE[c]||0,b='fotos/'+String(c).toLowerCase();return Array.from({length:n},(_,k)=>b+(k?'-'+(k+1):'')+'.jpg')};
 
+const svg=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
+const IC={zap:svg('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5A8.5 8.5 0 1 1 21 11.5z"/>'),down:svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),edit:svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'),del:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>')};
 const STATUS=['Comprada','Higienizando','À venda','Vendida','Marketing'];
 const TAMS=['RN','0-3 meses','3-6 meses','6-9 meses','9-12 meses','1 ano','2 anos','3 anos','4 anos','5 anos','6 anos','Nº 14','Nº 15','Nº 16','Nº 17','Nº 18','Nº 19','Nº 20','Nº 21','Nº 22','Nº 23','Nº 24','Nº 25','Nº 26','Nº 27','Nº 28','Nº 29','Nº 30'];
 const CATS=['Body','Conjunto','Macacão','Vestido','Calça ou short','Camiseta ou blusa','Casaco','Calçado','Acessório','Outro'];
@@ -250,7 +263,7 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=a.data||[];custos=b.data||[];msg('Tudo salvo e sincronizado com o site.');render();
+  items=a.data||[];custos=b.data||[];msg('');render();
 }
 async function salvarPeca(it){const r=await sb.from('pecas').upsert(it);if(r.error)throw r.error;const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);render()}
 async function removerPeca(it){const r=await sb.from('pecas').delete().eq('id',it.id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}await delFotos(fotosDe(it));items=items.filter(x=>x.id!==it.id);render()}
@@ -275,12 +288,13 @@ function render(){
     '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site</span>':(i.status==='À venda'?'<span class="chip warn">fora do site: falta '+(L.length?'preço':'foto')+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+
     (n(i.preco)?'<span class="chip">'+(i.status==='Vendida'?'lucro ':'lucro previsto ')+brl(luc)+'</span>':'')+'</div>'+
     (i.obs?'<p class="obs">'+esc(i.obs)+'</p>':'')+
-    '<div class="act"><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select>'+
-    '<button class="btn alt" type="button" data-a="ed">Editar</button>'+
-    '<button class="btn alt" type="button" data-a="del">'+(pendingDel===i.id?'Confirmar exclusão':'Excluir')+'</button></div>'+
-    '<div class="act2"><button class="btn alt" type="button" data-a="zap">📲 Vender no WhatsApp</button>'+(L.length?'<button class="btn alt" type="button" data-a="foto">⬇️ Fotos</button>':'')+'</div></li>'}).join('')
+    '<div class="acts"><label class="etapa"><span>Etapa</span><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
+    (i.status!=='Vendida'?'<button class="bz" type="button" data-a="zap">'+IC.zap+'Vender no WhatsApp</button>':'')+
+    '<div class="trio">'+(L.length?'<button class="bt" type="button" data-a="foto">'+IC.down+'Fotos</button>':'')+
+    '<button class="bt" type="button" data-a="ed">'+IC.edit+'Editar</button>'+
+    (pendingDel===i.id?'<button class="bt del on" type="button" data-a="del">Confirmar?</button>':'<button class="bt del" type="button" data-a="del">'+IC.del+'Excluir</button>')+'</div></div></li>'}).join('')
     :'<li class="empty">'+(items.length?'Nenhuma peça nesta etapa ou busca.':'Nenhuma peça ainda. Abra “Nova peça” e cadastre a primeira.')+'</li>';
-  $('clist').innerHTML=custos.length?custos.slice().sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(c=>'<li class="it" style="--sc:var(--mut)"><div class="top"><strong>'+esc(c.descricao)+'</strong><span class="pr">'+brl(c.valor)+'</span></div><div class="chips"><span class="chip">'+esc(c.categoria)+'</span>'+(c.data?'<span class="chip">'+fd(c.data)+'</span>':'')+'</div><div class="act"><button class="btn alt" type="button" data-ce="'+esc(c.id)+'">Editar</button><button class="btn alt" type="button" data-c="'+esc(c.id)+'">'+(pendingDelC===c.id?'Confirmar exclusão':'Excluir')+'</button></div></li>').join(''):'<li class="empty">Nenhum custo lançado ainda.</li>';
+  $('clist').innerHTML=custos.length?custos.slice().sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(c=>'<li class="it" style="--sc:var(--mut)"><div class="top"><strong>'+esc(c.descricao)+'</strong><span class="pr">'+brl(c.valor)+'</span></div><div class="chips"><span class="chip">'+esc(c.categoria)+'</span>'+(c.data?'<span class="chip">'+fd(c.data)+'</span>':'')+'</div><div class="trio"><button class="bt" type="button" data-ce="'+esc(c.id)+'">'+IC.edit+'Editar</button>'+(pendingDelC===c.id?'<button class="bt del on" type="button" data-c="'+esc(c.id)+'">Confirmar?</button>':'<button class="bt del" type="button" data-c="'+esc(c.id)+'">'+IC.del+'Excluir</button>')+'</div></li>').join(''):'<li class="empty">Nenhum custo lançado ainda.</li>';
 }
 
 $('pipe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render()});
