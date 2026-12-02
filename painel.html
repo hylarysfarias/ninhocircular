@@ -76,6 +76,7 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template
 .bz{background:var(--olive);color:var(--on);border-radius:14px;min-height:48px;width:100%}
 .trio{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:8px}
 .bt{background:var(--sandbg);color:var(--ink);border-radius:12px;min-height:44px;font-size:.9rem;padding:0 6px}
+.bt.on{background:var(--ink);color:var(--on)}
 .bt.del{background:transparent;color:var(--clay);box-shadow:inset 0 0 0 1px var(--line)}
 .bt.del.on{background:var(--clay);color:var(--onc);box-shadow:none}
 .bz svg,.bt svg{flex:none}
@@ -241,7 +242,8 @@ let msgT=0;const msg=t=>{$('mode').textContent=t||'';clearTimeout(msgT);if(t)msg
 const err=e=>(e&&e.message)?' ('+e.message+')':'';
 const novoId=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 const fotosDe=i=>Array.isArray(i.fotos)?i.fotos:[];
-const noSite=i=>i.status==='À venda'&&fotosDe(i).length>0&&Number(i.preco)>0;
+let temCols=false;
+const noSite=i=>i.status==='À venda'&&fotosDe(i).length>0&&Number(i.preco)>0&&!i.oculta;
 const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');return '🪺 *'+i.nome+'*\n'+dts+'\n💰 '+brl(i.preco)+'\n\nQuer essa pecinha? É só responder aqui! 💛'};
 function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
 fill('tam',TAMS);fill('cat',CATS);fill('st',STATUS);fill('estado',ESTADOS);$('estado').value=ESTADOS[1];fill('canal',CANAIS);fill('gen',['Unissex','Menina','Menino']);fill('ccat',CCATS);
@@ -263,7 +265,7 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=a.data||[];custos=b.data||[];msg('');render();
+  items=a.data||[];custos=b.data||[];temCols=items.some(i=>'oculta' in i);msg('');render();
 }
 async function salvarPeca(it){const r=await sb.from('pecas').upsert(it);if(r.error)throw r.error;const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);render()}
 async function removerPeca(it){const r=await sb.from('pecas').delete().eq('id',it.id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}await delFotos(fotosDe(it));items=items.filter(x=>x.id!==it.id);render()}
@@ -285,11 +287,12 @@ function render(){
     const L=fotosDe(i),luc=n(i.preco)-n(i.custo);
     return '<li class="it" style="--sc:'+sc(i.status)+'" data-id="'+esc(i.id)+'"><div class="row">'+(L.length?'<div class="phw"><img class="ph" alt="" loading="lazy" src="'+esc(L[0])+'">'+(L.length>1?'<span class="nf">'+L.length+'</span>':'')+'</div>':'')+'<div><div class="top"><strong>'+esc(i.nome)+'</strong><span class="pr">'+brl(i.preco)+'</span></div><div class="cod">'+esc([i.codigo,i.marca].filter(Boolean).join(', '))+'</div></div></div>'+
     (L.length>1?'<div class="minis">'+L.slice(1).map(s=>'<img class="ph2" alt="" loading="lazy" src="'+esc(s)+'">').join('')+'</div>':'')+
-    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site</span>':(i.status==='À venda'?'<span class="chip warn">fora do site: falta '+(L.length?'preço':'foto')+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+
+    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site</span>'+(i.indisponivel?'<span class="chip warn">indisponível</span>':''):(i.status==='À venda'?'<span class="chip warn">fora do site: '+(i.oculta?'retirada por você':'falta '+(L.length?'preço':'foto'))+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+
     (n(i.preco)?'<span class="chip">'+(i.status==='Vendida'?'lucro ':'lucro previsto ')+brl(luc)+'</span>':'')+'</div>'+
     (i.obs?'<p class="obs">'+esc(i.obs)+'</p>':'')+
     '<div class="acts"><label class="etapa"><span>Etapa</span><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
     (i.status!=='Vendida'?'<button class="bz" type="button" data-a="zap">'+IC.zap+'Vender no WhatsApp</button>':'')+
+    (temCols&&i.status==='À venda'?'<div class="trio"><button class="bt'+(i.oculta?' on':'')+'" type="button" data-a="ocu">'+(i.oculta?'Voltar pro site':'Tirar do site')+'</button><button class="bt'+(i.indisponivel?' on':'')+'" type="button" data-a="ind">'+(i.indisponivel?'Marcar disponível':'Marcar indisponível')+'</button></div>':'')+
     '<div class="trio">'+(L.length?'<button class="bt" type="button" data-a="foto">'+IC.down+'Fotos</button>':'')+
     '<button class="bt" type="button" data-a="ed">'+IC.edit+'Editar</button>'+
     (pendingDel===i.id?'<button class="bt del on" type="button" data-a="del">Confirmar?</button>':'<button class="bt del" type="button" data-a="del">'+IC.del+'Excluir</button>')+'</div></div></li>'}).join('')
@@ -320,6 +323,10 @@ $('list').addEventListener('click',e=>{
     if(pendingDel===id){pendingDel=null;removerPeca(it)}else{pendingDel=id;render()}
   }else if(b.dataset.a==='foto'){baixarFotos(it)}
   else if(b.dataset.a==='zap'){zap(it)}
+  else if(b.dataset.a==='ocu'||b.dataset.a==='ind'){
+    const k=b.dataset.a==='ocu'?'oculta':'indisponivel',v=!it[k];
+    salvarPeca({...it,[k]:v}).then(()=>msg(k==='oculta'?(v?'Peça retirada do site. Continua “À venda” no estoque.':'Peça de volta no site.'):(v?'Aparece no site como “Indisponível”.':'Peça disponível de novo no site.')),x=>msg('Não foi possível salvar'+err(x)+'.'));
+  }
 });
 const cacheF={};
 async function arquivos(it,n){
@@ -379,7 +386,7 @@ $('f').addEventListener('submit',async e=>{
       marca:$('marca').value.trim(),estado:$('estado').value,cor:$('cor').value.trim(),gen:$('gen').value,
       custo:parseFloat($('custo').value)||0,preco:parseFloat($('preco').value)||0,status:st,obs:$('obs').value.trim(),
       dcompra:$('dcompra').value||null,dvenda:st==='Vendida'?((old&&old.dvenda)||hoje()):null,canal:$('canal').value,
-      fotos:urls,criado:old?old.criado:new Date().toISOString()};
+      fotos:urls,criado:old?old.criado:new Date().toISOString(),...(temCols?{oculta:!!(old&&old.oculta),indisponivel:!!(old&&old.indisponivel)}:{})};
     await salvarPeca(it);
     if(old)await delFotos(fotosDe(old).filter(u=>urls.indexOf(u)<0));
     msg(noSite(it)?'Peça salva e já está no site.':'Peça salva.');
