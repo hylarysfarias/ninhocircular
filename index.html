@@ -436,8 +436,8 @@ render();
     if(!rows||!rows.length)return;
     var novo=rows.filter(function(r){return r.codigo&&r.fotos&&r.fotos.length&&Number(r.preco)>0}).map(function(r){
       var f=r.fotos.map(lim);
-      return {id:lim(r.codigo),nome:lim(r.nome),marca:lim(r.marca),estado:lim(r.estado),tam:lim(r.tamanho),preco:Number(r.preco),foto:f[0],fotos:f,faixa:faixa(r.tamanho,r.categoria),gen:String(r.gen||"unissex").toLowerCase(),off:r.vendida?"Vendida ♡":(r.indisponivel?"Indisponível":"")}});
-    novo.sort(function(a,b){return (a.off?(a.off==="Indisponível"?1:2):0)-(b.off?(b.off==="Indisponível"?1:2):0)});
+      return {id:lim(r.codigo),nome:lim(r.nome),marca:lim(r.marca),estado:lim(r.estado),tam:lim(r.tamanho),preco:Number(r.preco),foto:f[0],fotos:f,faixa:faixa(r.tamanho,r.categoria),gen:String(r.gen||"unissex").toLowerCase(),off:(r.vendida||r.indisponivel)?"Indisponível":"",vend:!!r.vendida}});
+    novo.sort(function(a,b){return (a.off?(a.vend?2:1):0)-(b.off?(b.vend?2:1):0)});
     if(!novo.length)return;
     PECAS.length=0;[].push.apply(PECAS,novo);
     var salvo=[];try{salvo=JSON.parse(localStorage.getItem("ninho-sacolinha")||"[]")}catch(e){}
