@@ -307,7 +307,7 @@ $('list').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const id=e.target.closest('li').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
   if(b.dataset.a==='ed'){
-    editing=id;$('nome').value=it.nome;$('tam').value=it.tamanho;$('cat').value=it.categoria;
+    editing=id;$('nome').value=it.nome;nomeAuto=false;$('tam').value=it.tamanho;$('cat').value=it.categoria;
     $('custo').value=Number(it.custo)||'';$('preco').value=Number(it.preco)||'';$('st').value=it.status;$('obs').value=it.obs||'';
     $('marca').value=it.marca||'';$('cor').value=it.cor||'';$('gen').value=it.gen||'Unissex';$('estado').value=it.estado||ESTADOS[1];$('dcompra').value=it.dcompra||'';$('canal').value=it.canal||'—';
     fotos=fotosDe(it).map(s=>({src:s}));renderThumbs();
@@ -364,8 +364,14 @@ async function baixarFotos(it){
     msg('Fotos baixadas.');
   }catch(e){msg('Não deu para baixar. Toque e segure na foto para salvar.')}
 }
-function resetForm(){editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true}
+function resetForm(){editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true;nomeAuto=true}
 $('cancel').addEventListener('click',()=>{resetForm();$('dform').open=false});
+let nomeAuto=true;
+function montarNome(){const t=($('cat').value||'').trim(),m=($('marca').value||'').trim(),c=($('cor').value||'').trim();const p=[t,m,c].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();return p?p.charAt(0).toUpperCase()+p.slice(1):''}
+function autoNome(){if(!nomeAuto)return;const m=($('marca').value||'').trim(),c=($('cor').value||'').trim();$('nome').value=(m||c)?montarNome():''}
+['cat','marca','cor'].forEach(k=>{$(k).addEventListener('input',autoNome);$(k).addEventListener('change',autoNome)});
+$('nome').addEventListener('input',()=>{nomeAuto=!$('nome').value.trim()});
+
 $('lb').addEventListener('click',()=>{$('lb').classList.remove('on');$('lbimg').removeAttribute('src')});
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
