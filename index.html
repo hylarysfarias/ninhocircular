@@ -14,6 +14,13 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Nunito:wght@400;600;700;800&family=Dancing+Script:wght@600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#FBF0E4;--ink:#4A3A2C;--mut:#8A7762;--olive:#6F7955;--sage:#8B9468;--clay:#B5623F;--sand:#D79E35;--bege:#E8C8A0;--blob:#E9C27A;--blob2:#D79A7C}
+.cdown{margin:18px auto 22px;max-width:430px}
+.cdlabel{margin:0 0 10px;font-size:13px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--olive)}
+.cdgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.cdbox{background:#FFF8EF;border:2px solid #EBD9C3;border-radius:14px;padding:10px 4px}
+.cdbox span{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;font-size:38px;line-height:1;color:var(--clay)}
+.cdbox small{display:block;margin-top:4px;font-size:12px;font-weight:700;color:var(--mut)}
+.cdlive{margin:0;font-size:19px;font-weight:800;color:var(--clay)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Nunito,system-ui,sans-serif;overflow-x:hidden}
 body::before,body::after{content:"";position:fixed;border-radius:50%;z-index:-1;pointer-events:none}
@@ -150,6 +157,33 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
     <p class="script">estamos montando o ninho…</p>
     <h2>As vendas abrem em breve!</h2>
     <p>Roupinhas de RN a 6 anos escolhidas com carinho, higienizadas e prontinhas pra uma nova fase. Entre no nosso grupo do WhatsApp e seja avisada em primeira mão quando o ninho abrir — quem está no grupo escolhe primeiro. 🪺</p>
+    <div class="cdown" id="cdown" hidden>
+      <p class="cdlabel">Primeiro lote no grupo em</p>
+      <div class="cdgrid">
+        <div class="cdbox"><span id="cd-d">0</span><small>dias</small></div>
+        <div class="cdbox"><span id="cd-h">00</span><small>horas</small></div>
+        <div class="cdbox"><span id="cd-m">00</span><small>min</small></div>
+        <div class="cdbox"><span id="cd-s">00</span><small>seg</small></div>
+      </div>
+    </div>
+    <script>
+    (function(){
+      var alvo=new Date('2026-12-03T20:00:00-03:00').getTime(),box=document.getElementById('cdown');
+      if(!box)return;
+      var d=document.getElementById('cd-d'),h=document.getElementById('cd-h'),m=document.getElementById('cd-m'),sg=document.getElementById('cd-s');
+      function z(n){return n<10?'0'+n:''+n}
+      function tick(){
+        var t=alvo-Date.now();
+        if(t<=0){box.innerHTML='<p class="cdlive">As pe\u00e7as j\u00e1 est\u00e3o no grupo \ud83e\udeba</p>';return}
+        d.textContent=Math.floor(t/86400000);
+        h.textContent=z(Math.floor(t/3600000)%24);
+        m.textContent=z(Math.floor(t/60000)%60);
+        sg.textContent=z(Math.floor(t/1000)%60);
+        setTimeout(tick,1000);
+      }
+      box.hidden=false;tick();
+    })();
+    </script>
     <a class="btn" href="https://chat.whatsapp.com/CtYoJqr2Mkq9qFa3v3MeNk" target="_blank" rel="noopener">
       <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M16 4C9.4 4 4 8.9 4 15c0 3.5 1.8 6.6 4.6 8.6L7.5 28l4.8-2.1c1.2.3 2.4.5 3.7.5 6.6 0 12-4.9 12-11S22.6 4 16 4z"/></svg>
       Entre para o nosso grupo
