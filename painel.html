@@ -283,7 +283,25 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);custos=b.data||[];temCols=items.some(i=>'oculta' in i);msg('');render();
+  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);custos=b.data||[];temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();
+}
+/* entrada única: NF Milk&Co de 03/12/2026 (7 peças novas). Só cria o que ainda não existe; para de rodar em 10/12. */
+const LOTE=[
+ ['nf0312-1','Short Milk&Co Terra','','Calça ou short','Terra','Unissex',10,'Etiqueta M'],
+ ['nf0312-2','Casaco Milk&Co Feminino','','Casaco','','Menina',15,'Etiqueta G'],
+ ['nf0312-3','Casaco Milk&Co Feminino','','Casaco','','Menina',15,'Etiqueta G'],
+ ['nf0312-4','Casaco Milk&Co Masculino','RN','Casaco','','Menino',15,'Etiqueta RN'],
+ ['nf0312-5','Macacão Milk&Co Azul','','Macacão','Azul','Unissex',29.9,'Macaquinho cane poá azul mescla médio · etiqueta PD'],
+ ['nf0312-6','Vestido Milk&Co Vermelho','2 anos','Vestido','Vermelho','Menina',29.9,'Detalhe na manga, estampado · etiqueta 2'],
+ ['nf0312-7','Vestido Milk&Co Vermelho','','Vestido','Vermelho','Menina',29.9,'Detalhe na manga, estampado · etiqueta GG']];
+async function loteNF(){
+  if(Date.now()>new Date('2026-12-10T00:00:00-03:00').getTime())return;
+  try{if(localStorage.getItem('nf0312'))return}catch(e){}
+  let n=0;
+  for(const l of LOTE){if(items.some(i=>i.id===l[0]))continue;
+    try{await salvarPeca({id:l[0],codigo:proxCodigo(),nome:l[1],tamanho:l[2],categoria:l[3],marca:'Milk&Co',estado:'Novo',cor:l[4],gen:l[5],custo:l[6],preco:0,status:'Comprada',obs:'NF Milk&Co 03/12 · '+l[7],dcompra:'2026-12-03',dvenda:null,canal:'—',fotos:[],criado:new Date().toISOString()});n++}catch(e){msg('Não foi possível lançar uma peça da nota'+err(e)+'.');return}}
+  try{localStorage.setItem('nf0312','1')}catch(e){}
+  if(n)msg(n+' peças da nota Milk&Co lançadas em “Comprada”.');
 }
 async function salvarPeca(it){const r=await sb.from('pecas').upsert(it);if(r.error)throw r.error;const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);render()}
 async function removerPeca(it){const r=await sb.from('pecas').delete().eq('id',it.id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}await delFotos(fotosDe(it));items=items.filter(x=>x.id!==it.id);render()}
