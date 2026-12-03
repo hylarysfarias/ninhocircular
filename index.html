@@ -179,6 +179,7 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
         if(e=document.getElementById('h2abre'))e.textContent='As primeiras pe\u00e7as j\u00e1 est\u00e3o no ar!';
         if(e=document.getElementById('pabre'))e.textContent='O primeiro lote foi para o grupo do WhatsApp. Entre pra ver as pe\u00e7as e garantir a sua \u2014 quem est\u00e1 no grupo escolhe primeiro. \ud83e\udeba';
         if(e=document.getElementById('chegando'))e.style.display='none';
+        if(window.render)try{window.render()}catch(x){}
         if(e=document.getElementById('faqcomprar'))e.textContent='Pelo grupo do WhatsApp ou aqui pelo site: escolha as pe\u00e7as e finalize a conversa com a gente no WhatsApp. Quem est\u00e1 no grupo v\u00ea as novidades primeiro.';
       }
       function tick(){
@@ -322,9 +323,13 @@ var PECAS=[
   {id:"NC-012",nome:"Tênis Vans colorido",tam:"Nº 20",preco:47,foto:"fotos/nc-012.jpg",faixa:"calcados",gen:"unissex"},
   {id:"NC-014",nome:"Macacão Disney sem pé — Mickey, Donald e Pluto",tam:"1",preco:25,foto:"fotos/nc-014.jpg",faixa:"1-2",gen:"unissex"}
 ];
+var NC_ABRE=new Date("2026-12-03T20:00:00-03:00").getTime();
+function fechado(){return Date.now()<NC_ABRE}
+function offDe(p){return p.off||(fechado()?"Disponível às 20h":"")}
 var saco=[];
 try{saco=JSON.parse(localStorage.getItem("ninho-sacolinha")||"[]")}catch(e){saco=[]}
-saco=saco.filter(function(id){return PECAS.some(function(p){return p.id===id})});
+saco=saco.filter(function(id){return !fechado()&&PECAS.some(function(p){return p.id===id})});
+if(fechado())setTimeout(function(){render()},NC_ABRE-Date.now()+300);
 function salvar(){try{localStorage.setItem("ninho-sacolinha",JSON.stringify(saco))}catch(e){}}
 function brl(n){return n.toLocaleString("pt-BR",{style:"currency",currency:"BRL"})}
 var FATOR={1:1.044,2:1.065,3:1.0754,4:1.086,5:1.0966,6:1.1072,7:1.1442,8:1.1552,9:1.1662,10:1.1774,11:1.1888,12:1.2};
@@ -401,7 +406,7 @@ function render(){
   g.innerHTML=!lista.length?'<div class="vazio">Nenhuma pecinha com esse filtro por enquanto 🪺<button type="button" id="limpar">Ver todas</button></div>':lista.map(function(p){
     var no=saco.indexOf(p.id)>=0;
     var th=p.fotos&&p.fotos.length>1?'<div class="thumbs">'+p.fotos.slice(0,3).map(function(u,k){return '<img src="'+u+'" alt="" loading="lazy" class="'+(k?'':'on')+'">'}).join("")+'</div>':"";
-    return '<div class="prod'+(p.off?" ind":"")+'" data-pid="'+p.id+'"><img class="main" src="'+p.foto+'" alt="'+p.nome+'" loading="lazy">'+th+'<b>'+p.nome+'</b><span class="meta">Tam. '+p.tam+'</span>'+(p.estado?'<span class="meta">Estado: '+p.estado+'</span>':"")+(p.marca?'<span class="meta">Marca: '+p.marca.replace(/&/g,"&amp;")+'</span>':"")+'<span class="preco">'+brl(p.preco)+'</span>'+(p.off?'<button type="button" class="indb" disabled>'+p.off+'</button>':'<button type="button" class="'+(no?"no":"")+'" data-id="'+p.id+'">'+(no?"Na sacolinha ✓ (tirar)":"Adicionar à sacolinha")+'</button>')+'</div>';
+    return '<div class="prod'+(p.off?" ind":"")+'" data-pid="'+p.id+'"><img class="main" src="'+p.foto+'" alt="'+p.nome+'" loading="lazy">'+th+'<b>'+p.nome+'</b><span class="meta">Tam. '+p.tam+'</span>'+(p.estado?'<span class="meta">Estado: '+p.estado+'</span>':"")+(p.marca?'<span class="meta">Marca: '+p.marca.replace(/&/g,"&amp;")+'</span>':"")+'<span class="preco">'+brl(p.preco)+'</span>'+(offDe(p)?'<button type="button" class="indb" disabled>'+offDe(p)+'</button>':'<button type="button" class="'+(no?"no":"")+'" data-id="'+p.id+'">'+(no?"Na sacolinha ✓ (tirar)":"Adicionar à sacolinha")+'</button>')+'</div>';
   }).join("");
   var itens=document.getElementById("sitens");
   if(saco.length){
@@ -484,7 +489,7 @@ render();
     if(!novo.length)return;
     PECAS.length=0;[].push.apply(PECAS,novo);
     var salvo=[];try{salvo=JSON.parse(localStorage.getItem("ninho-sacolinha")||"[]")}catch(e){}
-    saco=salvo.filter(function(id){return PECAS.some(function(p){return p.id===id&&!p.off})});
+    saco=salvo.filter(function(id){return PECAS.some(function(p){return p.id===id&&!offDe(p)})});
     fGen=[];fFaixa=[];render();
   }).catch(function(){});
 })();
