@@ -42,6 +42,19 @@ main{max-width:640px;margin:0 auto;padding:0 16px 48px}
 .st.big{grid-column:1/-1;background:var(--sandbg);border-color:transparent;position:relative}
 .st.big b{font-size:2.5rem}
 .st.big::after{content:"\2665";position:absolute;right:18px;top:10px;color:var(--clay);font-size:1.3rem}
+.abas{display:flex;gap:6px;background:var(--sandbg);border-radius:999px;padding:5px;margin:0 0 14px}
+.abas button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 12px;font:800 1rem Nunito,sans-serif;color:var(--mut);cursor:pointer;min-height:44px}
+.abas button[aria-pressed="true"]{background:var(--olive);color:var(--on)}
+.vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.vst .st b{font-size:1.25rem}
+.pk{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:6px}
+.pk label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer;margin:0}
+.pk label:last-child{border-bottom:0}
+.pk input{width:20px;height:20px;flex:none;accent-color:var(--olive)}
+.pk span{flex:1;min-width:0}
+.pk small{color:var(--mut);font-weight:600;white-space:nowrap}
+.pk p{margin:0;padding:12px;color:var(--mut);font-size:.9rem}
+.vpl{margin:6px 0 0;padding-left:18px;color:var(--mut);font-size:.9rem}
 .pipe{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px}
 .pipe button{flex:1 0 auto;min-width:92px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:9px 12px;color:var(--ink);font:inherit;text-align:left;cursor:pointer}
 .pipe button b{display:block;font:700 1.35rem/1.1 "Cormorant Garamond",Georgia,serif}
@@ -165,6 +178,9 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
     <div class="st"><b id="sRes">R$ 0,00</b><span>resultado (lucro − custos)</span></div>
   </section>
 
+  <div class="abas" role="group" aria-label="Área do painel"><button type="button" id="abaE" aria-pressed="true">Estoque</button><button type="button" id="abaV" aria-pressed="false">Vendas</button></div>
+
+  <div id="vEst">
   <div class="pipe" id="pipe" role="group" aria-label="Filtrar por etapa"></div>
 
   <details id="dform">
@@ -219,6 +235,29 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
     </div>
   </details>
 
+  </div>
+
+  <div id="vVen" hidden>
+    <section class="vst" aria-label="Resumo das vendas">
+      <div class="st"><b id="vMes">R$ 0,00</b><span>vendido neste mês</span></div>
+      <div class="st"><b id="vTot">R$ 0,00</b><span>total vendido</span></div>
+      <div class="st"><b id="vQtd">0</b><span>vendas</span></div>
+    </section>
+    <details id="dvenda" open>
+      <summary id="vtitle">Nova venda</summary>
+      <form id="fv">
+        <div class="w"><label for="vcli">Cliente</label><input id="vcli" required maxlength="60" placeholder="Nome da cliente" autocomplete="off"></div>
+        <div><label for="vdata">Data</label><input id="vdata" type="date" required></div>
+        <div><label for="vval">Valor recebido (R$)</label><input id="vval" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div class="w"><label for="vpag">Pagamento</label><select id="vpag"><option>Pix</option><option>Crédito</option><option>Outro</option></select></div>
+        <div class="w"><label for="vq">Peças desta venda (opcional)</label><input id="vq" type="search" placeholder="Buscar peça por nome ou código"><div class="pk" id="vpk"></div></div>
+        <div class="w"><label for="vobs">Observações</label><input id="vobs" maxlength="120" placeholder="Entrega, desconto, combinado…"></div>
+        <div class="w act"><button class="btn" type="submit" id="vsave">Salvar venda</button><button class="btn alt" type="button" id="vcancel" hidden>Cancelar</button></div>
+      </form>
+    </details>
+    <ul id="vlist" style="padding:0;margin:0"></ul>
+  </div>
+
   <p class="note" id="mode" role="status"></p>
   </div>
   <div class="sheet" id="cham" role="dialog" aria-label="Escolher chamada"><div><h2>Como abrir a mensagem?</h2><div id="chamL"></div><button class="btn alt" type="button" data-c="x" style="text-align:center">Cancelar</button></div></div>
@@ -266,6 +305,10 @@ const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!==
 function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
 fill('tam',TAMS);fill('cat',CATS);fill('st',STATUS);fill('estado',ESTADOS);$('estado').value=ESTADOS[1];fill('canal',CANAIS);fill('gen',['Unissex','Menina','Menino']);fill('ccat',CCATS);
 
+let vendas=[],editingV=null,pendingDelV=null,vSel=new Set(),vValAuto=true;
+const VCAT='__venda';
+const vDe=c=>{let o={};try{o=JSON.parse(c.descricao)||{}}catch(e){}return{id:c.id,cliente:o.cliente||'',pag:o.pag||'',pecas:Array.isArray(o.pecas)?o.pecas:[],obs:o.obs||'',valor:Number(c.valor)||0,data:c.data||null,criado:c.criado}};
+const vPara=v=>({id:v.id,descricao:JSON.stringify({cliente:v.cliente,pag:v.pag,pecas:v.pecas,obs:v.obs}),categoria:VCAT,valor:v.valor,data:v.data,criado:v.criado});
 let items=[],custos=[],filter='Em estoque',catFilter='Todas',editing=null,pendingDel=null,pendingDelC=null,editingC=null;
 let fotos=[]; // {src, blob?}  (src = URL salva ou prévia local)
 
@@ -283,7 +326,7 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);custos=b.data||[];temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();
+  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>c.categoria!==VCAT);vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();
 }
 /* entrada única: NF Milk&Co de 03/12/2026 (7 peças novas). Só cria o que ainda não existe; para de rodar em 10/12. */
 const LOTE=[
@@ -311,6 +354,7 @@ const naAba=(i,t)=>t==='Todas'||(t==='Em estoque'?i.status!=='Vendida'&&i.status
 function render(){
   const stock=items.filter(i=>i.status!=='Vendida'&&i.status!=='Marketing'),sold=items.filter(i=>i.status==='Vendida');
   const n=v=>Number(v)||0;
+  const vdaDe={};vendas.forEach(v=>v.pecas.forEach(p=>{vdaDe[p]=v}));
   $('sPot').textContent=brl(stock.reduce((a,i)=>a+n(i.preco),0));
   $('sInv').textContent=brl(stock.reduce((a,i)=>a+n(i.custo),0));
   const lucTot=sold.reduce((a,i)=>a+n(i.preco)-n(i.custo),0),cstTot=custos.reduce((a,c)=>a+n(c.valor),0);
@@ -325,7 +369,7 @@ function render(){
     const L=fotosDe(i),luc=n(i.preco)-n(i.custo);
     return '<li class="it" style="--sc:'+sc(i.status)+'" data-id="'+esc(i.id)+'"><div class="row">'+(L.length?'<div class="phw"><img class="ph" alt="" loading="lazy" src="'+esc(L[0])+'">'+(L.length>1?'<span class="nf">'+L.length+'</span>':'')+'</div>':'')+'<div><div class="top"><strong>'+esc(i.nome)+'</strong><span class="pr">'+brl(i.preco)+'</span></div><div class="cod">'+esc([i.codigo,i.marca].filter(Boolean).join(', '))+'</div></div></div>'+
     (L.length>1?'<div class="minis">'+L.slice(1).map(s=>'<img class="ph2" alt="" loading="lazy" src="'+esc(s)+'">').join('')+'</div>':'')+
-    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site'+(i.status!=='À venda'?' como indisponível':'')+'</span>'+(i.indisponivel&&i.status==='À venda'?'<span class="chip warn">indisponível</span>':''):(vitr(i)?'<span class="chip warn">fora do site: '+(i.oculta?'retirada por você':'falta '+(L.length?'preço':'foto'))+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+
+    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site'+(i.status!=='À venda'?' como indisponível':'')+'</span>'+(i.indisponivel&&i.status==='À venda'?'<span class="chip warn">indisponível</span>':''):(vitr(i)?'<span class="chip warn">fora do site: '+(i.oculta?'retirada por você':'falta '+(L.length?'preço':'foto'))+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+(i.status==='Vendida'&&vdaDe[i.id]?'<span class="chip">cliente: '+esc(vdaDe[i.id].cliente)+'</span>':'')+
     (n(i.preco)?'<span class="chip">'+(i.status==='Vendida'?'lucro ':'lucro previsto ')+brl(luc)+'</span>':'')+'</div>'+
     (i.obs?'<p class="obs">'+esc(i.obs)+'</p>':'')+
     '<div class="acts"><label class="etapa"><span>Etapa</span><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
@@ -336,7 +380,56 @@ function render(){
     (pendingDel===i.id?'<button class="bt del on" type="button" data-a="del">Confirmar?</button>':'<button class="bt del" type="button" data-a="del">'+IC.del+'Excluir</button>')+'</div></div></li>'}).join('')
     :'<li class="empty">'+(items.length?'Nenhuma peça nesta etapa ou busca.':'Nenhuma peça ainda. Abra “Nova peça” e cadastre a primeira.')+'</li>';
   $('clist').innerHTML=custos.length?custos.slice().sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(c=>'<li class="it" style="--sc:var(--mut)"><div class="top"><strong>'+esc(c.descricao)+'</strong><span class="pr">'+brl(c.valor)+'</span></div><div class="chips"><span class="chip">'+esc(c.categoria)+'</span>'+(c.data?'<span class="chip">'+fd(c.data)+'</span>':'')+'</div><div class="trio"><button class="bt" type="button" data-ce="'+esc(c.id)+'">'+IC.edit+'Editar</button>'+(pendingDelC===c.id?'<button class="bt del on" type="button" data-c="'+esc(c.id)+'">Confirmar?</button>':'<button class="bt del" type="button" data-c="'+esc(c.id)+'">'+IC.del+'Excluir</button>')+'</div></li>').join(''):'<li class="empty">Nenhum custo lançado ainda.</li>';
+  renderVendas();
 }
+
+/* ---------- vendas ---------- */
+function renderVendas(){
+  const n=v=>Number(v)||0,mes=hoje().slice(0,7);
+  $('vMes').textContent=brl(vendas.filter(v=>(v.data||'').slice(0,7)===mes).reduce((a,v)=>a+n(v.valor),0));
+  $('vTot').textContent=brl(vendas.reduce((a,v)=>a+n(v.valor),0));$('vQtd').textContent=vendas.length;
+  const porId={};items.forEach(i=>{porId[i.id]=i});
+  $('vlist').innerHTML=vendas.length?vendas.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(v=>{
+    const ps=v.pecas.map(p=>porId[p]).filter(Boolean);
+    return '<li class="it" style="--sc:var(--clay)"><div class="top"><strong>'+esc(v.cliente)+'</strong><span class="pr">'+brl(v.valor)+'</span></div><div class="chips">'+(v.data?'<span class="chip">'+fd(v.data)+'</span>':'')+(v.pag?'<span class="chip">'+esc(v.pag)+'</span>':'')+'<span class="chip">'+ps.length+(ps.length===1?' peça':' peças')+'</span></div>'+
+    (ps.length?'<ul class="vpl">'+ps.map(p=>'<li>'+esc([p.codigo,p.nome].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>':'')+(v.obs?'<p class="obs">'+esc(v.obs)+'</p>':'')+
+    '<div class="trio"><button class="bt" type="button" data-ve="'+esc(v.id)+'">'+IC.edit+'Editar</button>'+(pendingDelV===v.id?'<button class="bt del on" type="button" data-vd="'+esc(v.id)+'">Confirmar?</button>':'<button class="bt del" type="button" data-vd="'+esc(v.id)+'">'+IC.del+'Excluir</button>')+'</div></li>'}).join('')
+    :'<li class="empty">Nenhuma venda registrada ainda.</li>';
+  renderPk();
+}
+function renderPk(){
+  const usadas=new Set();vendas.forEach(v=>{if(v.id!==editingV)v.pecas.forEach(p=>usadas.add(p))});
+  const q=$('vq').value.trim().toLowerCase(),ord={'À venda':0,'Vendida':1,'Comprada':2};
+  const cand=items.filter(i=>i.status!=='Marketing'&&!usadas.has(i.id)&&(vSel.has(i.id)||!q||[i.nome,i.codigo,i.marca,i.tamanho].join(' ').toLowerCase().includes(q)))
+    .sort((a,b)=>(vSel.has(b.id)-vSel.has(a.id))||(ord[a.status]-ord[b.status])||String(a.codigo).localeCompare(String(b.codigo)));
+  $('vpk').innerHTML=cand.length?cand.map(i=>'<label><input type="checkbox" value="'+esc(i.id)+'"'+(vSel.has(i.id)?' checked':'')+'><span>'+esc([i.codigo,i.nome].filter(Boolean).join(' · '))+'</span><small>'+brl(i.preco)+(i.status!=='À venda'?' · '+esc(i.status):'')+'</small></label>').join(''):'<p>Nenhuma peça disponível para marcar.</p>';
+}
+function resetV(){editingV=null;vSel=new Set();vValAuto=true;$('fv').reset();$('vdata').value=hoje();$('vq').value='';$('vtitle').textContent='Nova venda';$('vsave').textContent='Salvar venda';$('vcancel').hidden=true;renderPk()}
+function aba(v){$('vEst').hidden=v;$('vVen').hidden=!v;$('abaE').setAttribute('aria-pressed',!v);$('abaV').setAttribute('aria-pressed',v);if(v&&!$('vdata').value)$('vdata').value=hoje()}
+$('abaE').addEventListener('click',()=>aba(false));$('abaV').addEventListener('click',()=>aba(true));
+$('vq').addEventListener('input',renderPk);
+$('vval').addEventListener('input',()=>{vValAuto=$('vval').value===''});
+$('vpk').addEventListener('change',e=>{const c=e.target;if(!c.value)return;if(c.checked)vSel.add(c.value);else vSel.delete(c.value);
+  if(vValAuto){const t=items.filter(i=>vSel.has(i.id)).reduce((a,i)=>a+(Number(i.preco)||0),0);$('vval').value=t?t.toFixed(2):''}});
+$('vcancel').addEventListener('click',resetV);
+$('vlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.ve){const v=vendas.find(x=>x.id===b.dataset.ve);if(!v)return;editingV=v.id;vSel=new Set(v.pecas);vValAuto=false;$('vcli').value=v.cliente;$('vdata').value=v.data||'';$('vval').value=v.valor;$('vpag').value=v.pag||'Pix';$('vobs').value=v.obs;$('vq').value='';$('vtitle').textContent='Editar venda';$('vsave').textContent='Salvar alterações';$('vcancel').hidden=false;$('dvenda').open=true;renderPk();$('fv').scrollIntoView({block:'start'});return}
+  const id=b.dataset.vd;if(!id)return;
+  if(pendingDelV===id){pendingDelV=null;const r=await sb.from('custos').delete().eq('id',id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}vendas=vendas.filter(x=>x.id!==id);if(editingV===id)resetV();render();msg('Venda excluída. As peças continuam como “Vendida”.')}else{pendingDelV=id;render()}});
+$('fv').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const old=vendas.find(x=>x.id===editingV);
+  const v={id:editingV||novoId('v'),cliente:$('vcli').value.trim(),valor:parseFloat($('vval').value)||0,data:$('vdata').value||hoje(),pag:$('vpag').value,pecas:[...vSel],obs:$('vobs').value.trim(),criado:old?old.criado:new Date().toISOString()};
+  if(!v.cliente)return;
+  $('vsave').disabled=true;
+  try{
+    const r=await sb.from('custos').upsert(vPara(v));if(r.error)throw r.error;
+    vendas=vendas.filter(x=>x.id!==v.id);vendas.push(v);
+    for(const it of items.filter(i=>vSel.has(i.id)&&i.status!=='Vendida'))await salvarPeca({...it,status:'Vendida',dvenda:v.data});
+    resetV();render();msg('Venda salva.'+(v.pecas.length?' As peças marcadas estão como “Vendida”.':''));
+  }catch(x){msg('Não foi possível salvar a venda'+err(x)+'.')}
+  $('vsave').disabled=false;
+});
 
 function renderCats(){
   const base=items.filter(i=>naAba(i,filter));
