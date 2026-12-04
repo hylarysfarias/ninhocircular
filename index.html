@@ -26,14 +26,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 Nunito,sys
 body::before,body::after{content:"";position:fixed;border-radius:50%;z-index:-1;pointer-events:none}
 body::before{right:-90px;top:220px;width:260px;height:260px;background:var(--blob);opacity:.35}
 body::after{left:-100px;bottom:-80px;width:300px;height:300px;background:var(--blob2);opacity:.3}
-.hero{position:relative;background:var(--olive);color:var(--bg);text-align:center;padding:36px 20px 40px}
+.hero{position:relative;background:var(--olive);color:var(--bg);text-align:center;padding:20px 20px 26px}
+.hero .btn{background:var(--bg);color:var(--olive);padding:12px 24px;font-size:1rem;margin:16px 0 0;box-shadow:0 4px 0 rgba(74,58,44,.18)}
 .hero::after{content:"";position:absolute;left:0;right:0;bottom:-15px;height:16px;background:radial-gradient(circle at 15px 0,var(--olive) 14.5px,transparent 15.5px) 0 0/30px 16px repeat-x}
 h1{font:600 clamp(1.9rem,6vw,3rem)/1.1 "Cormorant Garamond",Georgia,serif;letter-spacing:.22em;text-indent:.22em;margin:0}
 .tag{font:600 clamp(1.4rem,4.5vw,1.9rem)/1.2 "Dancing Script",cursive;color:var(--bege);margin:6px 0 2px}
-.sub{font-size:.95rem;font-weight:700;letter-spacing:.14em;color:var(--bege);margin:10px 0 0}
+.sub{font-size:.85rem;font-weight:700;letter-spacing:.14em;color:var(--bege);margin:6px 0 0}
 .sr{position:absolute;left:-9999px}
-.selo{display:block;margin:0 auto;width:min(300px,72%);height:auto}
-main{max-width:680px;margin:0 auto;padding:54px 22px 60px;text-align:center}
+.selo{display:block;margin:0 auto;width:min(170px,44%);height:auto}
+main{max-width:680px;margin:0 auto;padding:44px 22px 60px;text-align:center}
 .script{font:600 clamp(1.7rem,5vw,2.3rem)/1.2 "Dancing Script",cursive;color:var(--clay);margin:0 0 10px}
 h2{font:700 clamp(1.8rem,5.5vw,2.5rem)/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 16px}
 p{margin:0 0 14px;color:var(--mut);font-weight:600}
@@ -150,18 +151,13 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
   <h1 class="sr">Ninho Circular</h1>
   <img class="selo" src="selo.png" alt="Ninho Circular: pintinho sorridente em um ninho" width="320" height="320">
   <p class="sub">BRECHÓ INFANTIL · RN A 6 ANOS · LONDRINA</p>
+  <a class="btn" href="https://chat.whatsapp.com/CtYoJqr2Mkq9qFa3v3MeNk" target="_blank" rel="noopener">
+    <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M16 4C9.4 4 4 8.9 4 15c0 3.5 1.8 6.6 4.6 8.6L7.5 28l4.8-2.1c1.2.3 2.4.5 3.7.5 6.6 0 12-4.9 12-11S22.6 4 16 4z"/></svg>
+    Entre para o nosso grupo
+  </a>
 </header>
 
 <main>
-  <section>
-    <a class="btn" href="https://chat.whatsapp.com/CtYoJqr2Mkq9qFa3v3MeNk" target="_blank" rel="noopener">
-      <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path d="M16 4C9.4 4 4 8.9 4 15c0 3.5 1.8 6.6 4.6 8.6L7.5 28l4.8-2.1c1.2.3 2.4.5 3.7.5 6.6 0 12-4.9 12-11S22.6 4 16 4z"/></svg>
-      Entre para o nosso grupo
-    </a>
-  </section>
-
-  <hr class="divider">
-
   <section id="loja">
     <p class="script">prontinhas pra um novo ninho</p>
     <h2>Disponíveis agora</h2>
