@@ -249,7 +249,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
         <div class="w"><label for="vcli">Cliente</label><input id="vcli" required maxlength="60" placeholder="Nome da cliente" autocomplete="off"></div>
         <div><label for="vdata">Data</label><input id="vdata" type="date" required></div>
         <div><label for="vval">Valor recebido (R$)</label><input id="vval" type="number" min="0" step="0.01" inputmode="decimal" required></div>
-        <div class="w"><label for="vpag">Pagamento</label><select id="vpag"><option>Pix</option><option>Crédito</option><option>Outro</option></select></div>
+        <div class="w"><label for="vpag">Pagamento (use “Marketing” para peças enviadas a influenciadoras)</label><select id="vpag"><option>Pix</option><option>Crédito</option><option>Marketing</option><option>Outro</option></select></div>
         <div class="w"><label for="vq">Peças desta venda (opcional)</label><input id="vq" type="search" placeholder="Buscar peça por nome ou código"><div class="pk" id="vpk"></div></div>
         <div class="w"><label for="vobs">Observações</label><input id="vobs" maxlength="120" placeholder="Entrega, desconto, combinado…"></div>
         <div class="w act"><button class="btn" type="submit" id="vsave">Salvar venda</button><button class="btn alt" type="button" id="vcancel" hidden>Cancelar</button></div>
@@ -369,7 +369,7 @@ function render(){
     const L=fotosDe(i),luc=n(i.preco)-n(i.custo);
     return '<li class="it" style="--sc:'+sc(i.status)+'" data-id="'+esc(i.id)+'"><div class="row">'+(L.length?'<div class="phw"><img class="ph" alt="" loading="lazy" src="'+esc(L[0])+'">'+(L.length>1?'<span class="nf">'+L.length+'</span>':'')+'</div>':'')+'<div><div class="top"><strong>'+esc(i.nome)+'</strong><span class="pr">'+brl(i.preco)+'</span></div><div class="cod">'+esc([i.codigo,i.marca].filter(Boolean).join(', '))+'</div></div></div>'+
     (L.length>1?'<div class="minis">'+L.slice(1).map(s=>'<img class="ph2" alt="" loading="lazy" src="'+esc(s)+'">').join('')+'</div>':'')+
-    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site'+(i.status!=='À venda'?' como indisponível':'')+'</span>'+(i.indisponivel&&i.status==='À venda'?'<span class="chip warn">indisponível</span>':''):(vitr(i)?'<span class="chip warn">fora do site: '+(i.oculta?'retirada por você':'falta '+(L.length?'preço':'foto'))+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+(i.status==='Vendida'&&vdaDe[i.id]?'<span class="chip">cliente: '+esc(vdaDe[i.id].cliente)+'</span>':'')+
+    '<div class="chips">'+(noSite(i)?'<span class="chip ok">🌐 no site'+(i.status!=='À venda'?' como indisponível':'')+'</span>'+(i.indisponivel&&i.status==='À venda'?'<span class="chip warn">indisponível</span>':''):(vitr(i)?'<span class="chip warn">fora do site: '+(i.oculta?'retirada por você':'falta '+(L.length?'preço':'foto'))+'</span>':''))+'<span class="chip">'+esc(i.tamanho)+'</span><span class="chip">'+esc(i.categoria)+'</span>'+(i.estado?'<span class="chip">'+esc(i.estado)+'</span>':'')+(i.cor?'<span class="chip">'+esc(i.cor)+'</span>':'')+(i.gen?'<span class="chip">'+esc(i.gen)+'</span>':'')+'<span class="chip">custo '+brl(i.custo)+'</span>'+(i.dcompra?'<span class="chip">comprada em '+fd(i.dcompra)+'</span>':'')+(i.status==='Vendida'&&i.dvenda?'<span class="chip">vendida em '+fd(i.dvenda)+'</span>':'')+(i.status==='Vendida'&&i.canal&&i.canal!=='—'?'<span class="chip">'+esc(i.canal)+'</span>':'')+((i.status==='Vendida'||i.status==='Marketing')&&vdaDe[i.id]?'<span class="chip">'+(i.status==='Marketing'?'enviada para: ':'cliente: ')+esc(vdaDe[i.id].cliente)+'</span>':'')+
     (n(i.preco)?'<span class="chip">'+(i.status==='Vendida'?'lucro ':'lucro previsto ')+brl(luc)+'</span>':'')+'</div>'+
     (i.obs?'<p class="obs">'+esc(i.obs)+'</p>':'')+
     '<div class="acts"><label class="etapa"><span>Etapa</span><select aria-label="Etapa de '+esc(i.nome)+'" data-a="st">'+STATUS.map(s=>'<option'+(s===i.status?' selected':'')+'>'+s+'</option>').join('')+'</select></label>'+
@@ -387,7 +387,7 @@ function render(){
 function renderVendas(){
   const n=v=>Number(v)||0,mes=hoje().slice(0,7);
   $('vMes').textContent=brl(vendas.filter(v=>(v.data||'').slice(0,7)===mes).reduce((a,v)=>a+n(v.valor),0));
-  $('vTot').textContent=brl(vendas.reduce((a,v)=>a+n(v.valor),0));$('vQtd').textContent=vendas.length;
+  $('vTot').textContent=brl(vendas.reduce((a,v)=>a+n(v.valor),0));$('vQtd').textContent=vendas.filter(v=>v.pag!=='Marketing').length;
   const porId={};items.forEach(i=>{porId[i.id]=i});
   $('vlist').innerHTML=vendas.length?vendas.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(v=>{
     const ps=v.pecas.map(p=>porId[p]).filter(Boolean);
@@ -399,23 +399,25 @@ function renderVendas(){
 }
 function renderPk(){
   const usadas=new Set();vendas.forEach(v=>{if(v.id!==editingV)v.pecas.forEach(p=>usadas.add(p))});
-  const q=$('vq').value.trim().toLowerCase(),ord={'À venda':0,'Vendida':1,'Comprada':2};
-  const cand=items.filter(i=>i.status!=='Marketing'&&!usadas.has(i.id)&&(vSel.has(i.id)||!q||[i.nome,i.codigo,i.marca,i.tamanho].join(' ').toLowerCase().includes(q)))
+  const q=$('vq').value.trim().toLowerCase(),ord={'À venda':0,'Vendida':1,'Marketing':2,'Comprada':3};
+  const cand=items.filter(i=>!usadas.has(i.id)&&(vSel.has(i.id)||!q||[i.nome,i.codigo,i.marca,i.tamanho].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(vSel.has(b.id)-vSel.has(a.id))||(ord[a.status]-ord[b.status])||String(a.codigo).localeCompare(String(b.codigo)));
   $('vpk').innerHTML=cand.length?cand.map(i=>'<label><input type="checkbox" value="'+esc(i.id)+'"'+(vSel.has(i.id)?' checked':'')+'><span>'+esc([i.codigo,i.nome].filter(Boolean).join(' · '))+'</span><small>'+brl(i.preco)+(i.status!=='À venda'?' · '+esc(i.status):'')+'</small></label>').join(''):'<p>Nenhuma peça disponível para marcar.</p>';
 }
-function resetV(){editingV=null;vSel=new Set();vValAuto=true;$('fv').reset();$('vdata').value=hoje();$('vq').value='';$('vtitle').textContent='Nova venda';$('vsave').textContent='Salvar venda';$('vcancel').hidden=true;renderPk()}
+function resetV(){editingV=null;vSel=new Set();vValAuto=true;$('fv').reset();$('vdata').value=hoje();$('vq').value='';$('vtitle').textContent='Nova venda';$('vsave').textContent='Salvar venda';$('vcancel').hidden=true;$('vval').required=true;renderPk()}
 function aba(v){$('vEst').hidden=v;$('vVen').hidden=!v;$('abaE').setAttribute('aria-pressed',!v);$('abaV').setAttribute('aria-pressed',v);if(v&&!$('vdata').value)$('vdata').value=hoje()}
 $('abaE').addEventListener('click',()=>aba(false));$('abaV').addEventListener('click',()=>aba(true));
 $('vq').addEventListener('input',renderPk);
 $('vval').addEventListener('input',()=>{vValAuto=$('vval').value===''});
 $('vpk').addEventListener('change',e=>{const c=e.target;if(!c.value)return;if(c.checked)vSel.add(c.value);else vSel.delete(c.value);
   if(vValAuto){const t=items.filter(i=>vSel.has(i.id)).reduce((a,i)=>a+(Number(i.preco)||0),0);$('vval').value=t?t.toFixed(2):''}});
+const vMkt=()=>$('vpag').value==='Marketing';
+$('vpag').addEventListener('change',()=>{if(vMkt()){$('vval').required=false;$('vval').value='0';vValAuto=false}else{$('vval').required=true;if(Number($('vval').value)===0){$('vval').value='';vValAuto=true;const t=items.filter(i=>vSel.has(i.id)).reduce((a,i)=>a+(Number(i.preco)||0),0);if(t)$('vval').value=t.toFixed(2)}}});
 $('vcancel').addEventListener('click',resetV);
 $('vlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ve){const v=vendas.find(x=>x.id===b.dataset.ve);if(!v)return;editingV=v.id;vSel=new Set(v.pecas);vValAuto=false;$('vcli').value=v.cliente;$('vdata').value=v.data||'';$('vval').value=v.valor;$('vpag').value=v.pag||'Pix';$('vobs').value=v.obs;$('vq').value='';$('vtitle').textContent='Editar venda';$('vsave').textContent='Salvar alterações';$('vcancel').hidden=false;$('dvenda').open=true;renderPk();$('fv').scrollIntoView({block:'start'});return}
+  if(b.dataset.ve){const v=vendas.find(x=>x.id===b.dataset.ve);if(!v)return;editingV=v.id;vSel=new Set(v.pecas);vValAuto=false;$('vcli').value=v.cliente;$('vdata').value=v.data||'';$('vval').value=v.valor;$('vpag').value=v.pag||'Pix';$('vval').required=v.pag!=='Marketing';$('vobs').value=v.obs;$('vq').value='';$('vtitle').textContent='Editar venda';$('vsave').textContent='Salvar alterações';$('vcancel').hidden=false;$('dvenda').open=true;renderPk();$('fv').scrollIntoView({block:'start'});return}
   const id=b.dataset.vd;if(!id)return;
-  if(pendingDelV===id){pendingDelV=null;const r=await sb.from('custos').delete().eq('id',id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}vendas=vendas.filter(x=>x.id!==id);if(editingV===id)resetV();render();msg('Venda excluída. As peças continuam como “Vendida”.')}else{pendingDelV=id;render()}});
+  if(pendingDelV===id){pendingDelV=null;const r=await sb.from('custos').delete().eq('id',id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}vendas=vendas.filter(x=>x.id!==id);if(editingV===id)resetV();render();msg('Registro excluído. As peças continuam na etapa em que estavam.')}else{pendingDelV=id;render()}});
 $('fv').addEventListener('submit',async e=>{
   e.preventDefault();
   const old=vendas.find(x=>x.id===editingV);
@@ -425,8 +427,9 @@ $('fv').addEventListener('submit',async e=>{
   try{
     const r=await sb.from('custos').upsert(vPara(v));if(r.error)throw r.error;
     vendas=vendas.filter(x=>x.id!==v.id);vendas.push(v);
-    for(const it of items.filter(i=>vSel.has(i.id)&&i.status!=='Vendida'))await salvarPeca({...it,status:'Vendida',dvenda:v.data});
-    resetV();render();msg('Venda salva.'+(v.pecas.length?' As peças marcadas estão como “Vendida”.':''));
+    const alvo=v.pag==='Marketing'?'Marketing':'Vendida';
+    for(const it of items.filter(i=>vSel.has(i.id)&&i.status!==alvo))await salvarPeca({...it,status:alvo,dvenda:alvo==='Vendida'?v.data:null});
+    resetV();render();msg((alvo==='Marketing'?'Envio de marketing salvo.':'Venda salva.')+(v.pecas.length?' As peças marcadas estão como “'+alvo+'”.':''));
   }catch(x){msg('Não foi possível salvar a venda'+err(x)+'.')}
   $('vsave').disabled=false;
 });
