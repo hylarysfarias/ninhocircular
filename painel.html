@@ -47,10 +47,11 @@ main{max-width:640px;margin:0 auto;padding:0 16px 48px}
 .abas button[aria-pressed="true"]{background:var(--olive);color:var(--on)}
 .vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .vst .st b{font-size:1.25rem}
-.pk{max-height:250px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:6px}
+.pk{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:6px}
 .pk label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer;margin:0}
 .pk label:last-child{border-bottom:0}
-.pk input{width:20px;height:20px;flex:none;accent-color:var(--olive)}
+.pk input{-webkit-appearance:auto;appearance:auto;width:22px;height:22px;min-height:0;padding:0;margin:0;border-radius:4px;flex:none;accent-color:var(--olive)}
+.pk img,.pk i{width:54px;height:54px;border-radius:10px;object-fit:cover;flex:none;background:var(--sandbg);display:block}
 .pk span{flex:1;min-width:0}
 .pk small{color:var(--mut);font-weight:600;white-space:nowrap}
 .pk p{margin:0;padding:12px;color:var(--mut);font-size:.9rem}
@@ -402,7 +403,7 @@ function renderPk(){
   const q=$('vq').value.trim().toLowerCase(),ord={'À venda':0,'Vendida':1,'Marketing':2,'Comprada':3};
   const cand=items.filter(i=>!usadas.has(i.id)&&(vSel.has(i.id)||!q||[i.nome,i.codigo,i.marca,i.tamanho].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(vSel.has(b.id)-vSel.has(a.id))||(ord[a.status]-ord[b.status])||String(a.codigo).localeCompare(String(b.codigo)));
-  $('vpk').innerHTML=cand.length?cand.map(i=>'<label><input type="checkbox" value="'+esc(i.id)+'"'+(vSel.has(i.id)?' checked':'')+'><span>'+esc([i.codigo,i.nome].filter(Boolean).join(' · '))+'</span><small>'+brl(i.preco)+(i.status!=='À venda'?' · '+esc(i.status):'')+'</small></label>').join(''):'<p>Nenhuma peça disponível para marcar.</p>';
+  $('vpk').innerHTML=cand.length?cand.map(i=>'<label><input type="checkbox" value="'+esc(i.id)+'"'+(vSel.has(i.id)?' checked':'')+'>'+(fotosDe(i).length?'<img alt="" loading="lazy" src="'+esc(fotosDe(i)[0])+'">':'<i></i>')+'<span>'+esc([i.codigo,i.nome].filter(Boolean).join(' · '))+'</span><small>'+brl(i.preco)+(i.status!=='À venda'?' · '+esc(i.status):'')+'</small></label>').join(''):'<p>Nenhuma peça disponível para marcar.</p>';
 }
 function resetV(){editingV=null;vSel=new Set();vValAuto=true;$('fv').reset();$('vdata').value=hoje();$('vq').value='';$('vtitle').textContent='Nova venda';$('vsave').textContent='Salvar venda';$('vcancel').hidden=true;$('vval').required=true;renderPk()}
 function aba(v){$('vEst').hidden=v;$('vVen').hidden=!v;$('abaE').setAttribute('aria-pressed',!v);$('abaV').setAttribute('aria-pressed',v);if(v&&!$('vdata').value)$('vdata').value=hoje()}
