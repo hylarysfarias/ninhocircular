@@ -328,7 +328,7 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();limpaObs();
+  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();limpaObs().then(fixCodigos);
 }
 /* entrada única: NF Milk&Co de 03/12/2026 (7 peças novas). Só cria o que ainda não existe; para de rodar em 10/12. */
 const LOTE=[
@@ -360,7 +360,22 @@ async function loteNF(){
 }
 async function salvarPeca(it){const r=await sb.from('pecas').upsert(it);if(r.error)throw r.error;const i=items.findIndex(x=>x.id===it.id);if(i>=0)items[i]=it;else items.push(it);render()}
 async function removerPeca(it){const r=await sb.from('pecas').delete().eq('id',it.id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}await delFotos(fotosDe(it));items=items.filter(x=>x.id!==it.id);render()}
-const proxCodigo=()=>'NC-'+String(items.reduce((a,i)=>Math.max(a,parseInt((i.codigo||'').slice(3))||0),0)+1).padStart(3,'0');
+const numCod=c=>parseInt(String(c||'').slice(3))||0,fmtCod=n=>'NC-'+String(n).padStart(3,'0');
+const proxCodigo=()=>fmtCod(items.reduce((a,i)=>Math.max(a,numCod(i.codigo)),0)+1);
+/* código novo conferindo o banco na hora: evita repetir quando o painel está aberto em dois aparelhos */
+async function novoCodigo(){let m=items.reduce((a,i)=>Math.max(a,numCod(i.codigo)),0);
+  try{const r=await sb.from('pecas').select('codigo');(r.data||[]).forEach(x=>{m=Math.max(m,numCod(x.codigo))})}catch(e){}
+  return fmtCod(m+1)}
+/* conserta códigos repetidos ou em branco: a peça mais antiga fica com o código, as outras ganham o próximo livre */
+async function fixCodigos(){
+  const grupos={};items.forEach(i=>{const c=i.codigo||'';(grupos[c]=grupos[c]||[]).push(i)});
+  const trocar=[];Object.keys(grupos).forEach(c=>{const g=grupos[c].slice().sort((a,b)=>(Date.parse(a.criado)||0)-(Date.parse(b.criado)||0));(c?g.slice(1):g).forEach(i=>trocar.push(i))});
+  if(!trocar.length)return;
+  trocar.sort((a,b)=>(Date.parse(a.criado)||0)-(Date.parse(b.criado)||0));
+  let m=items.reduce((a,i)=>Math.max(a,numCod(i.codigo)),0);const feito=[];
+  try{for(const it of trocar){const novo=fmtCod(++m);await salvarPeca({...it,codigo:novo});feito.push((it.codigo||'sem código')+' → '+novo+' ('+it.nome+')')}}catch(e){msg('Não foi possível corrigir os códigos'+err(e)+'.');return}
+  msg('Códigos repetidos corrigidos: '+feito.join('; ')+'.');
+}
 
 const naAba=(i,t)=>t==='Todas'||(t==='Em estoque'?i.status!=='Vendida'&&i.status!=='Marketing':i.status===t);
 function render(){
@@ -560,7 +575,7 @@ $('f').addEventListener('submit',async e=>{
   try{
     const urls=[];
     for(let k=0;k<fotos.length;k++){if(fotos[k].blob){msg('Enviando foto '+(k+1)+' de '+fotos.length+'…');urls.push(await upFoto(id,fotos[k].blob,k))}else urls.push(fotos[k].src)}
-    const it={id,codigo:old&&old.codigo?old.codigo:proxCodigo(),nome,tamanho:$('tam').value,categoria:$('cat').value,
+    const it={id,codigo:old&&old.codigo?old.codigo:await novoCodigo(),nome,tamanho:$('tam').value,categoria:$('cat').value,
       marca:$('marca').value.trim(),estado:$('estado').value,cor:$('cor').value.trim(),gen:$('gen').value,
       custo:parseFloat($('custo').value)||0,preco:parseFloat($('preco').value)||0,status:st,obs:$('obs').value.trim(),
       dcompra:$('dcompra').value||null,dvenda:st==='Vendida'?((old&&old.dvenda)||hoje()):null,canal:$('canal').value,
