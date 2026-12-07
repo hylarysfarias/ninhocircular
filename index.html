@@ -420,7 +420,7 @@ render();
   function lim(v){return String(v==null?"":v).replace(/[<>"]/g,"")}
   function faixa(t,c){t=String(t||"");
     if(c==="Calçado"||/^N[ºo°]/.test(t))return "calcados";
-    if(/^RN|mes/i.test(t))return "bebe";
+    if(/^RN|^Prem|mes/i.test(t))return "bebe";
     var n=parseInt(t,10);return n>=3?"3-6":"1-2"}
   var HD={headers:{apikey:K,Authorization:"Bearer "+K}},OBS={};
   fetch(U+"/rest/v1/vitrine_obs?select=id,obs",HD).then(function(r){return r.ok?r.json():[]}).catch(function(){return []}).then(function(o){

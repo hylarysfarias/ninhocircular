@@ -284,8 +284,9 @@ const siteFotos=c=>{const n=SITE[c]||0,b='fotos/'+String(c).toLowerCase();return
 const svg=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={zap:svg('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5A8.5 8.5 0 1 1 21 11.5z"/>'),down:svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),edit:svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'),del:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>')};
 const STATUS=['Comprada','À venda','Vendida','Marketing'];
-const TAMS=['RN','0-3 meses','3-6 meses','6-9 meses','9-12 meses','1 ano','2 anos','3 anos','4 anos','5 anos','6 anos','Nº 14','Nº 15','Nº 16','Nº 17','Nº 18','Nº 19','Nº 20','Nº 21','Nº 22','Nº 23','Nº 24','Nº 25','Nº 26','Nº 27','Nº 28','Nº 29','Nº 30'];
-const CATS=['Body','Conjunto','Macacão','Vestido','Calça ou short','Camiseta ou blusa','Casaco','Calçado','Acessório','Outro'];
+const TAMS=['Prematuro','RN','0-3 meses','3-6 meses','6-9 meses','9-12 meses','1 ano','2 anos','3 anos','4 anos','5 anos','6 anos','Nº 14','Nº 15','Nº 16','Nº 17','Nº 18','Nº 19','Nº 20','Nº 21','Nº 22','Nº 23','Nº 24','Nº 25','Nº 26','Nº 27','Nº 28','Nº 29','Nº 30'];
+const CATS=['Body','Romper','Macacão','Conjunto','Vestido','Camiseta','Blusa','Camisa','Calça','Shorts','Saia','Casaco','Pijama','Calçado','Acessório','Outro'];
+function setCat(v){const c=$('cat');if(v&&![...c.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;c.appendChild(o)}c.value=v||CATS[0]}
 const ESTADOS=['Novo','Ótimo','Muito bom','Bom, com sinais de uso'];const CANAIS=['—','Instagram','WhatsApp','Presencial','Outro'];
 const CCATS=['Insumos','Embalagem','Frete','Marketing','Taxas','Equipamento','Outro'];
 const MAXF=8;
@@ -387,7 +388,7 @@ function render(){
     (i.status!=='Vendida'?'<button class="bz" type="button" data-a="zap">'+IC.zap+'Vender no WhatsApp</button>':'')+
     (temCols&&vitr(i)?'<div class="trio"><button class="bt'+(i.oculta?' on':'')+'" type="button" data-a="ocu">'+(i.oculta?'Voltar pro site':'Tirar do site')+'</button>'+(i.status==='À venda'?'<button class="bt'+(i.indisponivel?' on':'')+'" type="button" data-a="ind">'+(i.indisponivel?'Marcar disponível':'Marcar indisponível')+'</button>':'')+'</div>':'')+
     '<div class="trio">'+(L.length?'<button class="bt" type="button" data-a="foto">'+IC.down+'Fotos</button>':'')+
-    '<button class="bt" type="button" data-a="ed">'+IC.edit+'Editar</button>'+
+    '<button class="bt" type="button" data-a="ed">'+IC.edit+'Editar</button>'+'<button class="bt" type="button" data-a="dup">Duplicar</button>'+
     (pendingDel===i.id?'<button class="bt del on" type="button" data-a="del">Confirmar?</button>':'<button class="bt del" type="button" data-a="del">'+IC.del+'Excluir</button>')+'</div></div></li>'}).join('')
     :'<li class="empty">'+(items.length?'Nenhuma peça nesta etapa ou busca.':'Nenhuma peça ainda. Abra “Nova peça” e cadastre a primeira.')+'</li>';
   $('clist').innerHTML=custos.length?custos.slice().sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(c=>'<li class="it" style="--sc:var(--mut)"><div class="top"><strong>'+esc(c.descricao)+'</strong><span class="pr">'+brl(c.valor)+'</span></div><div class="chips"><span class="chip">'+esc(c.categoria)+'</span>'+(c.data?'<span class="chip">'+fd(c.data)+'</span>':'')+'</div><div class="trio"><button class="bt" type="button" data-ce="'+esc(c.id)+'">'+IC.edit+'Editar</button>'+(pendingDelC===c.id?'<button class="bt del on" type="button" data-c="'+esc(c.id)+'">Confirmar?</button>':'<button class="bt del" type="button" data-c="'+esc(c.id)+'">'+IC.del+'Excluir</button>')+'</div></li>').join(''):'<li class="empty">Nenhum custo lançado ainda.</li>';
@@ -447,7 +448,7 @@ $('fv').addEventListener('submit',async e=>{
 
 function renderCats(){
   const base=items.filter(i=>naAba(i,filter));
-  const lista=['Todas',...CATS];
+  const lista=['Todas',...CATS,...[...new Set(items.map(i=>i.categoria))].filter(c=>c&&CATS.indexOf(c)<0)];
   $('cats').innerHTML=lista.map(t=>{
     const n=t==='Todas'?base.length:base.filter(i=>i.categoria===t).length;
     return '<button type="button" data-c="'+esc(t)+'" aria-pressed="'+(catFilter===t)+'">'+esc(t)+'<span class="n">'+n+'</span></button>'
@@ -479,11 +480,17 @@ $('list').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const id=e.target.closest('li').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
   if(b.dataset.a==='ed'){
-    editing=id;$('nome').value=it.nome;nomeAuto=false;$('tam').value=it.tamanho;$('cat').value=it.categoria;
+    editing=id;$('nome').value=it.nome;nomeAuto=false;$('tam').value=it.tamanho;setCat(it.categoria);
     $('custo').value=Number(it.custo)||'';$('preco').value=Number(it.preco)||'';$('st').value=it.status;$('obs').value=it.obs||'';
     $('marca').value=it.marca||'';$('cor').value=it.cor||'';$('gen').value=it.gen||'Unissex';$('estado').value=it.estado||ESTADOS[1];$('dcompra').value=it.dcompra||'';$('canal').value=it.canal||'—';
     fotos=fotosDe(it).map(s=>({src:s}));renderThumbs();
     $('ftitle').textContent='Editar peça';$('cancel').hidden=false;$('dform').open=true;$('dform').scrollIntoView({block:'start'});$('nome').focus();
+  }else if(b.dataset.a==='dup'){
+    resetForm();$('nome').value=it.nome;nomeAuto=false;$('tam').value=it.tamanho;setCat(it.categoria);
+    $('custo').value=Number(it.custo)||'';$('preco').value=Number(it.preco)||'';
+    $('marca').value=it.marca||'';$('cor').value=it.cor||'';$('gen').value=it.gen||'Unissex';$('estado').value=it.estado||ESTADOS[1];$('dcompra').value=it.dcompra||hoje();
+    $('ftitle').textContent='Nova peça (cópia de '+(it.codigo||it.nome)+')';$('cancel').hidden=false;$('dform').open=true;$('dform').scrollIntoView({block:'start'});$('nome').focus();
+    msg('Dados copiados. Ajuste o que for diferente, coloque as fotos e salve: entra como peça nova.');
   }else if(b.dataset.a==='del'){
     if(pendingDel===id){pendingDel=null;removerPeca(it)}else{pendingDel=id;render()}
   }else if(b.dataset.a==='foto'){baixarFotos(it)}
@@ -536,7 +543,7 @@ async function baixarFotos(it){
     msg('Fotos baixadas.');
   }catch(e){msg('Não deu para baixar. Toque e segure na foto para salvar.')}
 }
-function resetForm(){editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true;nomeAuto=true}
+function resetForm(){fill('cat',CATS);editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true;nomeAuto=true}
 $('cancel').addEventListener('click',()=>{resetForm();$('dform').open=false});
 let nomeAuto=true;
 function montarNome(){const t=($('cat').value||'').trim(),m=($('marca').value||'').trim(),c=($('cor').value||'').trim();const p=[t,m,c].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();return p?p.charAt(0).toUpperCase()+p.slice(1):''}
