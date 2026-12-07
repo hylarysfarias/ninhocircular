@@ -304,8 +304,10 @@ let temCols=false;
 const vitr=i=>i.status==='À venda'||(temCols&&(i.status==='Vendida'||i.status==='Marketing'));
 const noSite=i=>vitr(i)&&fotosDe(i).length>0&&Number(i.preco)>0&&!i.oculta;
 const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');return '🪺 *'+i.nome+'*\n'+dts+'\n💰 '+brl(i.preco)+'\n\nQuer essa pecinha? É só responder aqui! 💛'};
+function fillTam(){$('tam').innerHTML='<option value="">Escolha o tamanho</option>'+TAMS.map(v=>'<option>'+esc(v)+'</option>').join('')}
+function setTam(v){const c=$('tam');if(v&&![...c.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;c.appendChild(o)}c.value=v||''}
 function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
-fill('tam',TAMS);fill('cat',CATS);fill('st',STATUS);fill('estado',ESTADOS);$('estado').value=ESTADOS[1];fill('canal',CANAIS);fill('gen',['Unissex','Menina','Menino']);fill('ccat',CCATS);
+fillTam();fill('cat',CATS);fill('st',STATUS);fill('estado',ESTADOS);$('estado').value=ESTADOS[1];fill('canal',CANAIS);fill('gen',['Unissex','Menina','Menino']);fill('ccat',CCATS);
 
 let vendas=[],editingV=null,pendingDelV=null,vSel=new Set(),vValAuto=true;
 const VCAT='__venda';let jaLimpou=true;
@@ -514,13 +516,13 @@ $('list').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   const id=e.target.closest('li').dataset.id,it=items.find(x=>x.id===id);if(!it)return;
   if(b.dataset.a==='ed'){
-    editing=id;$('nome').value=it.nome;nomeAuto=false;$('tam').value=it.tamanho;setCat(it.categoria);
+    editing=id;$('nome').value=it.nome;nomeAuto=false;setTam(it.tamanho);setCat(it.categoria);
     $('custo').value=Number(it.custo)||'';$('preco').value=Number(it.preco)||'';$('st').value=it.status;$('obs').value=it.obs||'';
     $('marca').value=it.marca||'';$('cor').value=it.cor||'';$('gen').value=it.gen||'Unissex';$('estado').value=it.estado||ESTADOS[1];$('dcompra').value=it.dcompra||'';$('canal').value=it.canal||'—';
     fotos=fotosDe(it).map(s=>({src:s}));renderThumbs();
     $('ftitle').textContent='Editar peça';$('cancel').hidden=false;$('dform').open=true;$('dform').scrollIntoView({block:'start'});$('nome').focus();
   }else if(b.dataset.a==='dup'){
-    resetForm();$('nome').value=it.nome;nomeAuto=false;$('tam').value=it.tamanho;setCat(it.categoria);
+    resetForm();$('nome').value=it.nome;nomeAuto=false;setTam(it.tamanho);setCat(it.categoria);
     $('custo').value=Number(it.custo)||'';$('preco').value=Number(it.preco)||'';
     $('marca').value=it.marca||'';$('cor').value=it.cor||'';$('gen').value=it.gen||'Unissex';$('estado').value=it.estado||ESTADOS[1];$('dcompra').value=it.dcompra||hoje();
     $('ftitle').textContent='Nova peça (cópia de '+(it.codigo||it.nome)+')';$('cancel').hidden=false;$('dform').open=true;$('dform').scrollIntoView({block:'start'});$('nome').focus();
@@ -577,7 +579,7 @@ async function baixarFotos(it){
     msg('Fotos baixadas.');
   }catch(e){msg('Não deu para baixar. Toque e segure na foto para salvar.')}
 }
-function resetForm(){fill('cat',CATS);editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true;nomeAuto=true}
+function resetForm(){fillTam();fill('cat',CATS);editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true;nomeAuto=true}
 $('cancel').addEventListener('click',()=>{resetForm();$('dform').open=false});
 let nomeAuto=true;
 function montarNome(){const t=($('cat').value||'').trim(),m=($('marca').value||'').trim(),c=($('cor').value||'').trim();const p=[t,m,c].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();return p?p.charAt(0).toUpperCase()+p.slice(1):''}
@@ -589,6 +591,7 @@ $('lb').addEventListener('click',()=>{$('lb').classList.remove('on');$('lbimg').
 $('f').addEventListener('submit',async e=>{
   e.preventDefault();
   const nome=$('nome').value.trim();if(!nome)return;
+  if(!$('tam').value&&$('st').value==='À venda'){msg('Escolha o tamanho antes de colocar a peça à venda.');$('tam').focus();return}
   const old=items.find(x=>x.id===editing),id=editing||novoId('p'),st=$('st').value;
   $('save').disabled=true;$('save').textContent='Salvando…';
   try{
