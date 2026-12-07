@@ -599,7 +599,7 @@ async function compartilhar(it,n,dados,pronto){
   catch(e){if(e&&e.name==='AbortError')msg('');else if(!jaTinha)msg('Foto pronta. Toque de novo no botão para enviar.');else return false}
   return true;
 }
-const CHAMADAS=['Essa aqui é um achado! ✨','Olha o que acabou de chegar no ninho 🪺','Pecinha única, quem viu primeiro leva 👀','Essa não vai durar muito por aqui 💛','Achadinho do dia 🌿','Novidade saindo do forno 🧺','De um ninho pra outro: essa tá linda demais ♡','Pra quem ama marca boa pagando pouco 🏷️','Corre que é peça única! 🏃‍♀️','Garimpo fresquinho pra você 🪺'];
+const CHAMADAS=['Essa aqui é um achado! ✨','Olha o que acabou de chegar no ninho 🪺','Pecinha única, quem viu primeiro leva 👀','Essa não vai durar muito por aqui 💛','Achadinho do dia 🌿','Novidade saindo do forno 🧺','De um ninho pra outro: essa tá linda demais ♡','Pra quem ama marca boa pagando pouco 🏷️','Corre que é peça única! 🏃‍♀️','Garimpo fresquinho pra você 🪺','Olha essa 😍','Gente, essa aqui…','Chegou e eu já tô apaixonada 🧡','Essa é daquelas que some rápido 👀','Quem tem menina vai amar essa','Quem tem menino, corre aqui','Fofura do dia 🐥','Essa eu quase guardei pra mim 🤭','Marca boa, precinho melhor ainda','Pra sair linda na foto 📸','Quentinha e confortável, do jeito que a gente gosta','Achei a cara do Natal 🎄','Novinha, novinha ✨','Última chamada pra essa belezinha','Olha o precinho dessa 💛'];
 let zapIt=null,zapSel=[0];
 $('chamL').innerHTML=CHAMADAS.map((c,k)=>'<button class="btn alt" type="button" data-c="'+k+'">'+esc(c)+'</button>').join('')+'<button class="btn alt" type="button" data-c="-1">Sem chamada (só os dados da peça)</button>';
 function zap(it){zapIt=it;zapSel=[0];const L=fotosDe(it);if(L.length)arquivos(it,zapSel).catch(()=>{});
