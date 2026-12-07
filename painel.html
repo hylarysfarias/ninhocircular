@@ -330,7 +330,10 @@ async function sugerir(){
   try{
     const imagens=[];for(const f of fotos.slice(0,3))imagens.push(await fotoB64(f.src));
     const r=await sb.functions.invoke('titulo',{body:{imagens}});
-    if(r.error){let m='';try{m=(await r.error.context.json()).erro||''}catch(e){}throw new Error(m||'A sugestão pela foto ainda não está ativada ou está fora do ar.')}
+    if(r.error){let m='',det='';const cx=r.error.context;
+      try{if(cx&&typeof cx.text==='function'){const t=await cx.text();det=(cx.status||'')+' '+t.slice(0,160);try{const j=JSON.parse(t);m=j.erro||'';if(j.detalhe)m+=' ['+j.detalhe+']'}catch(e){}}else det=String((cx&&cx.message)||r.error.message||'')}catch(e){}
+      if(!m){if(/404|not.?found/i.test(det))m='Função “titulo” não encontrada no Supabase (confira o nome).';else m='A sugestão pela foto não respondeu.';m+=' Detalhe: '+(det.trim()||'sem resposta do servidor')}
+      throw new Error(m)}
     const d=r.data||{};if(!d.titulo)throw new Error('Não veio sugestão. Tente outra foto.');
     $('nome').value=d.titulo;nomeAuto=false;
     if(d.tipo&&CATS.indexOf(d.tipo)>=0)$('cat').value=d.tipo;
