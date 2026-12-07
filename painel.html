@@ -555,7 +555,22 @@ async function arquivos(it,n){
   if(cacheF[k])return cacheF[k];
   const base=(it.codigo||'peca').toLowerCase(),files=[];
   for(let j=0;j<L.length;j++){const bl=await (await fetch(L[j])).blob();files.push(new File([bl],base+(L.length>1?'-'+(j+1):'')+'.jpg',{type:'image/jpeg'}))}
+  /* fotos escolhidas a dedo (WhatsApp): junta numa imagem só, para chegar um único balão com a legenda */
+  if(Array.isArray(n)&&files.length>1){try{return cacheF[k]=[await montagem(files,base)]}catch(e){}}
   return cacheF[k]=files;
+}
+function imgDe(blob){return new Promise((ok,no)=>{const u=URL.createObjectURL(blob),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);ok(im)};im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('foto'))};im.src=u})}
+async function montagem(files,base){
+  const ims=[];for(const f of files)ims.push(await imgDe(f));
+  const cols=2,rows=Math.ceil(ims.length/cols),CW=860,CH=Math.round(CW*4/3),G=22,W=cols*CW+(cols+1)*G,H=rows*CH+(rows+1)*G;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#FBF0E4';x.fillRect(0,0,W,H);
+  ims.forEach((im,i)=>{const r=Math.floor(i/cols),sozinha=(i===ims.length-1&&ims.length%cols===1),col=i%cols;
+    const dx=sozinha?Math.round((W-CW)/2):G+col*(CW+G),dy=G+r*(CH+G);
+    const s=Math.max(CW/im.width,CH/im.height),sw=CW/s,sh=CH/s;                       // recorte central, sem deformar
+    x.save();x.beginPath();const R=26;x.moveTo(dx+R,dy);x.arcTo(dx+CW,dy,dx+CW,dy+CH,R);x.arcTo(dx+CW,dy+CH,dx,dy+CH,R);x.arcTo(dx,dy+CH,dx,dy,R);x.arcTo(dx,dy,dx+CW,dy,R);x.closePath();x.clip();
+    x.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,dx,dy,CW,CH);x.restore()});
+  const bl=await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('montagem')),'image/jpeg',.9));
+  return new File([bl],base+'-montagem.jpg',{type:'image/jpeg'});
 }
 // O iPhone só abre o menu de compartilhar logo após o toque: se as fotos ainda não estavam prontas, pede um segundo toque.
 async function compartilhar(it,n,dados,pronto){
@@ -571,7 +586,7 @@ const CHAMADAS=['Essa aqui é um achado! ✨','Olha o que acabou de chegar no ni
 let zapIt=null,zapSel=[0];
 $('chamL').innerHTML=CHAMADAS.map((c,k)=>'<button class="btn alt" type="button" data-c="'+k+'">'+esc(c)+'</button>').join('')+'<button class="btn alt" type="button" data-c="-1">Sem chamada (só os dados da peça)</button>';
 function zap(it){zapIt=it;zapSel=[0];const L=fotosDe(it);if(L.length)arquivos(it,zapSel).catch(()=>{});
-  $('chamF').innerHTML=L.length>1?'<p>Fotos que vão junto (a principal vai sempre):</p><div class="fl">'+L.map((u,k)=>'<label><input type="checkbox" value="'+k+'"'+(k===0?' checked disabled':'')+'><img alt="Foto '+(k+1)+'" src="'+esc(u)+'"></label>').join('')+'</div>':'';
+  $('chamF').innerHTML=L.length>1?'<p>Fotos que vão junto (a principal vai sempre; com mais de uma, viram uma montagem só):</p><div class="fl">'+L.map((u,k)=>'<label><input type="checkbox" value="'+k+'"'+(k===0?' checked disabled':'')+'><img alt="Foto '+(k+1)+'" src="'+esc(u)+'"></label>').join('')+'</div>':'';
   $('cham').classList.add('on')}
 $('chamF').addEventListener('change',()=>{if(!zapIt)return;zapSel=[...$('chamF').querySelectorAll('input:checked')].map(c=>+c.value).sort((a,b)=>a-b);if(zapSel.indexOf(0)<0)zapSel.unshift(0);
   msg('Preparando '+zapSel.length+(zapSel.length>1?' fotos…':' foto…'));arquivos(zapIt,zapSel).then(()=>msg(''),()=>msg('Não consegui preparar uma das fotos.'))});
