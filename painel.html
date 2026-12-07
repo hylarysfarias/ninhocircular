@@ -21,6 +21,9 @@ body{margin:0;position:relative;background:var(--bg);color:var(--ink);font:400 1
 .selo{display:block;margin:0 auto;width:150px;height:150px}
 .tag{font:600 1.35rem/1.2 "Dancing Script","Segoe Script",cursive;color:var(--clay);margin:2px 0 0}
 main{max-width:640px;margin:0 auto;padding:0 16px 48px}
+.frow{display:flex;gap:6px;overflow-x:auto;margin:0 0 8px;padding-bottom:2px}
+.fchip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font:700 .9rem Nunito,sans-serif;cursor:pointer;min-height:38px;white-space:nowrap}
+.fchip[aria-pressed="true"]{background:var(--olive);border-color:var(--olive);color:var(--on)}
 .tipobar{display:flex;gap:8px;align-items:center;margin:0 0 10px}
 .tipobt{display:inline-flex;align-items:center;gap:8px;background:#FFF8EF;border:2px solid #EBD9C3;border-radius:999px;padding:9px 16px;font:inherit;font-weight:800;color:var(--ink);cursor:pointer}
 .tipobt b{font-weight:800;color:var(--clay)}
@@ -220,6 +223,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
       Tipo: <b id="btipoval">todos</b>
     </button>
   </div>
+  <div id="filtrosP" aria-label="Filtrar por gênero e tamanho"></div>
   <input id="q" type="search" placeholder="Buscar por nome, tamanho, código ou tipo">
   <ul id="list"></ul>
 
@@ -321,6 +325,17 @@ let vendas=[],editingV=null,pendingDelV=null,vSel=new Set(),vValAuto=true;
 const VCAT='__venda';let jaLimpou=true;
 const vDe=c=>{let o={};try{o=JSON.parse(c.descricao)||{}}catch(e){}return{id:c.id,cliente:o.cliente||'',pag:o.pag||'',pecas:Array.isArray(o.pecas)?o.pecas:[],obs:o.obs||'',valor:Number(c.valor)||0,data:c.data||null,criado:c.criado}};
 const vPara=v=>({id:v.id,descricao:JSON.stringify({cliente:v.cliente,pag:v.pag,pecas:v.pecas,obs:v.obs}),categoria:VCAT,valor:v.valor,data:v.data,criado:v.criado});
+let fGen=[],fFaixa=[];
+const FAIXAS=[['bebe','Bebê (RN–12m)'],['1-2','1–2 anos'],['3-6','3–6 anos'],['calcados','Calçados'],['sem','Sem tamanho']];
+/* mesma regra de faixa do site; peça sem tamanho fica em "Sem tamanho" */
+function faixaP(i){const t=String(i.tamanho||'');if(i.categoria==='Calçado'||/^N[ºo°]/.test(t))return 'calcados';if(!t)return 'sem';if(/^RN|^Prem|mes/i.test(t))return 'bebe';return parseInt(t,10)>=3?'3-6':'1-2'}
+const passaF=i=>(!fGen.length||fGen.some(g=>i.gen===g||(i.gen||'Unissex')==='Unissex'))&&(!fFaixa.length||fFaixa.indexOf(faixaP(i))>=0);
+function renderFiltros(){
+  const ch=(g,v,t,on)=>'<button type="button" class="fchip" data-g="'+g+'" data-v="'+v+'" aria-pressed="'+(on?'true':'false')+'">'+t+'</button>';
+  const fx=FAIXAS.filter(x=>items.some(i=>faixaP(i)===x[0]));
+  $('filtrosP').innerHTML='<div class="frow">'+ch('gen','','Todos',!fGen.length)+['Menina','Menino'].map(g=>ch('gen',g,g,fGen.indexOf(g)>=0)).join('')+'</div>'+
+    '<div class="frow">'+ch('fx','','Todos os tamanhos',!fFaixa.length)+fx.map(x=>ch('fx',x[0],x[1],fFaixa.indexOf(x[0])>=0)).join('')+'</div>';
+}
 let items=[],custos=[],filter='Em estoque',catFilter='Todas',editing=null,pendingDel=null,pendingDelC=null,editingC=null;
 let fotos=[]; // {src, blob?}  (src = URL salva ou prévia local)
 
@@ -421,7 +436,8 @@ function render(){
   $('pipe').innerHTML=['Em estoque',...STATUS,'Todas'].map(t=>{const q=items.filter(i=>naAba(i,t)).length;
     return '<button type="button" style="--sc:'+(STATUS.indexOf(t)<0?'var(--mut)':sc(t))+'" data-f="'+esc(t)+'" aria-pressed="'+(filter===t)+'"><b>'+q+'</b><span>'+esc(t)+'</span></button>'}).join('');
   const q=$('q').value.trim().toLowerCase();
-  const rows=items.filter(i=>naAba(i,filter)&&(catFilter==='Todas'||i.categoria===catFilter)&&(!q||[i.nome,i.tamanho,i.categoria,i.obs,i.marca,i.cor,i.gen,i.codigo].join(' ').toLowerCase().includes(q)))
+  renderFiltros();
+  const rows=items.filter(i=>naAba(i,filter)&&passaF(i)&&(catFilter==='Todas'||i.categoria===catFilter)&&(!q||[i.nome,i.tamanho,i.categoria,i.obs,i.marca,i.cor,i.gen,i.codigo].join(' ').toLowerCase().includes(q)))
     .sort((a,b)=>(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0));
   $('btipoval').textContent=catFilter==='Todas'?'todos':catFilter;if(!$('drawer').hidden)renderCats();
   $('list').innerHTML=rows.length?rows.map(i=>{
@@ -512,6 +528,7 @@ $('btipo').addEventListener('click',()=>{renderCats();abrirDrawer(true)});
 $('dclose').addEventListener('click',()=>abrirDrawer(false));
 $('dbd').addEventListener('click',()=>abrirDrawer(false));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('drawer').classList.contains('on'))abrirDrawer(false)});
+$('filtrosP').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const arr=b.dataset.g==='gen'?fGen:fFaixa,v=b.dataset.v;if(!v)arr.length=0;else{const k=arr.indexOf(v);if(k>=0)arr.splice(k,1);else arr.push(v)}render()});
 $('cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;catFilter=b.dataset.c;abrirDrawer(false);render()});
 $('pipe').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.f;render()});
 $('q').addEventListener('input',render);
