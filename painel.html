@@ -130,6 +130,14 @@ ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px;grid-template
 .ph2{width:44px;height:58px;object-fit:cover;border-radius:8px;border:1px solid var(--line);cursor:zoom-in;flex:none}
 .sheet{position:fixed;inset:0;background:rgba(74,58,44,.6);display:none;align-items:flex-end;justify-content:center;z-index:55}
 .sheet.on{display:flex}
+#chamF:empty{display:none}
+#chamF{margin-bottom:14px}
+#chamF p{margin:0 0 8px;font-weight:700;color:var(--mut);font-size:.9rem}
+#chamF .fl{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+#chamF label{position:relative;flex:none;margin:0;cursor:pointer}
+#chamF img{width:76px;height:96px;object-fit:cover;border-radius:12px;display:block;border:3px solid transparent;opacity:.55}
+#chamF input{position:absolute;top:6px;left:6px;width:22px;height:22px;min-height:0;padding:0;margin:0;-webkit-appearance:auto;appearance:auto;accent-color:var(--olive)}
+#chamF input:checked+img{border-color:var(--olive);opacity:1}
 .sheet>div{background:var(--card);width:100%;max-width:560px;max-height:85vh;overflow-y:auto;border-radius:22px 22px 0 0;padding:16px 16px calc(env(safe-area-inset-bottom,0px) + 16px)}
 .sheet h2{font:700 1.25rem "Cormorant Garamond",Georgia,serif;color:var(--clay);margin:0 0 10px}
 .sheet button{display:block;width:100%;text-align:left;margin-bottom:8px;border-radius:14px;padding:11px 14px}
@@ -261,7 +269,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
 
   <p class="note" id="mode" role="status"></p>
   </div>
-  <div class="sheet" id="cham" role="dialog" aria-label="Escolher chamada"><div><h2>Como abrir a mensagem?</h2><div id="chamL"></div><button class="btn alt" type="button" data-c="x" style="text-align:center">Cancelar</button></div></div>
+  <div class="sheet" id="cham" role="dialog" aria-label="Escolher chamada"><div><div id="chamF"></div><h2>Como abrir a mensagem?</h2><div id="chamL"></div><button class="btn alt" type="button" data-c="x" style="text-align:center">Cancelar</button></div></div>
   <div class="lb" id="lb" role="dialog" aria-label="Foto ampliada"><button class="btn" type="button">Fechar</button><img id="lbimg" alt="Foto da peça ampliada"></div>
 </main>
 <div class="dbd" id="dbd" hidden></div>
@@ -540,8 +548,10 @@ $('list').addEventListener('click',e=>{
   }
 });
 const cacheF={};
+/* n = quantas primeiras fotos, ou a lista de posições escolhidas */
+function selF(it,n){const a=fotosDe(it);return Array.isArray(n)?n.map(i=>a[i]).filter(Boolean):a.slice(0,n)}
 async function arquivos(it,n){
-  const L=fotosDe(it).slice(0,n),k=it.id+'|'+L.join('|');
+  const L=selF(it,n),k=it.id+'|'+L.join('|');
   if(cacheF[k])return cacheF[k];
   const base=(it.codigo||'peca').toLowerCase(),files=[];
   for(let j=0;j<L.length;j++){const bl=await (await fetch(L[j])).blob();files.push(new File([bl],base+(L.length>1?'-'+(j+1):'')+'.jpg',{type:'image/jpeg'}))}
@@ -549,7 +559,7 @@ async function arquivos(it,n){
 }
 // O iPhone só abre o menu de compartilhar logo após o toque: se as fotos ainda não estavam prontas, pede um segundo toque.
 async function compartilhar(it,n,dados,pronto){
-  const k=it.id+'|'+fotosDe(it).slice(0,n).join('|'),jaTinha=!!cacheF[k];
+  const k=it.id+'|'+selF(it,n).join('|'),jaTinha=!!cacheF[k];
   if(!jaTinha)msg('Preparando foto…');
   const files=await arquivos(it,n);
   if(!(navigator.canShare&&navigator.canShare({files})))return false;
@@ -558,21 +568,25 @@ async function compartilhar(it,n,dados,pronto){
   return true;
 }
 const CHAMADAS=['Essa aqui é um achado! ✨','Olha o que acabou de chegar no ninho 🪺','Pecinha única, quem viu primeiro leva 👀','Essa não vai durar muito por aqui 💛','Achadinho do dia 🌿','Novidade saindo do forno 🧺','De um ninho pra outro: essa tá linda demais ♡','Pra quem ama marca boa pagando pouco 🏷️','Corre que é peça única! 🏃‍♀️','Garimpo fresquinho pra você 🪺'];
-let zapIt=null;
+let zapIt=null,zapSel=[0];
 $('chamL').innerHTML=CHAMADAS.map((c,k)=>'<button class="btn alt" type="button" data-c="'+k+'">'+esc(c)+'</button>').join('')+'<button class="btn alt" type="button" data-c="-1">Sem chamada (só os dados da peça)</button>';
-function zap(it){zapIt=it;if(fotosDe(it).length)arquivos(it,1).catch(()=>{});$('cham').classList.add('on')}
+function zap(it){zapIt=it;zapSel=[0];const L=fotosDe(it);if(L.length)arquivos(it,zapSel).catch(()=>{});
+  $('chamF').innerHTML=L.length>1?'<p>Fotos que vão junto (a principal vai sempre):</p><div class="fl">'+L.map((u,k)=>'<label><input type="checkbox" value="'+k+'"'+(k===0?' checked disabled':'')+'><img alt="Foto '+(k+1)+'" src="'+esc(u)+'"></label>').join('')+'</div>':'';
+  $('cham').classList.add('on')}
+$('chamF').addEventListener('change',()=>{if(!zapIt)return;zapSel=[...$('chamF').querySelectorAll('input:checked')].map(c=>+c.value).sort((a,b)=>a-b);if(zapSel.indexOf(0)<0)zapSel.unshift(0);
+  msg('Preparando '+zapSel.length+(zapSel.length>1?' fotos…':' foto…'));arquivos(zapIt,zapSel).then(()=>msg(''),()=>msg('Não consegui preparar uma das fotos.'))});
 $('cham').addEventListener('click',e=>{
   const b=e.target.closest('button');
   if(!b){if(e.target===$('cham'))$('cham').classList.remove('on');return}
   $('cham').classList.remove('on');
   const it=zapIt,k=b.dataset.c;zapIt=null;if(k==='x'||!it)return;
-  enviarZap(it,(CHAMADAS[+k]?CHAMADAS[+k]+'\n\n':'')+zapText(it));
+  enviarZap(it,(CHAMADAS[+k]?CHAMADAS[+k]+'\n\n':'')+zapText(it),zapSel.slice());
 });
-async function enviarZap(it,txt){
+async function enviarZap(it,txt,sel){sel=sel&&sel.length?sel:[0];
   const link='https://wa.me/?text='+encodeURIComponent(txt);
   if(!fotosDe(it).length){window.open(link,'_blank');return}
   try{navigator.clipboard.writeText(txt).catch(()=>{})}catch(e){}
-  try{if(await compartilhar(it,1,{text:txt},'Legenda copiada: se ela não aparecer no WhatsApp, é só colar.'))return}catch(e){}
+  try{if(await compartilhar(it,sel,{text:txt},'Legenda copiada: se ela não aparecer no WhatsApp, é só colar.'))return}catch(e){}
   msg('Este navegador não envia a foto junto. Abrindo só o texto.');window.open(link,'_blank');
 }
 async function baixarFotos(it){
