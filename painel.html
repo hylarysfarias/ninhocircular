@@ -48,7 +48,7 @@ main{max-width:640px;margin:0 auto;padding:0 16px 48px}
 .abas{display:flex;gap:6px;background:var(--sandbg);border-radius:999px;padding:5px;margin:0 0 14px}
 .abas button{flex:1;border:0;background:transparent;border-radius:999px;padding:10px 12px;font:800 1rem Nunito,sans-serif;color:var(--mut);cursor:pointer;min-height:44px}
 .abas button[aria-pressed="true"]{background:var(--olive);color:var(--on)}
-.vst{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.vst{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:14px}
 .vst .st b{font-size:1.25rem}
 .pk{max-height:360px;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#fff;margin-top:6px}
 .pk label{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);font-weight:600;cursor:pointer;margin:0}
@@ -255,13 +255,16 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
       <div class="st"><b id="vMes">R$ 0,00</b><span>vendido neste mês</span></div>
       <div class="st"><b id="vTot">R$ 0,00</b><span>total vendido</span></div>
       <div class="st"><b id="vQtd">0</b><span>vendas</span></div>
+      <div class="st"><b id="vEnt">R$ 0,00</b><span id="vEntL">saldo de entregas</span></div>
     </section>
     <details id="dvenda" open>
       <summary id="vtitle">Nova venda</summary>
       <form id="fv">
         <div class="w"><label for="vcli">Cliente</label><input id="vcli" required maxlength="60" placeholder="Nome da cliente" autocomplete="off"></div>
         <div><label for="vdata">Data</label><input id="vdata" type="date" required></div>
-        <div><label for="vval">Valor recebido (R$)</label><input id="vval" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div><label for="vval">Valor das peças (R$)</label><input id="vval" type="number" min="0" step="0.01" inputmode="decimal" required></div>
+        <div><label for="vent">Entrega cobrada (R$)</label><input id="vent" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+        <div><label for="ventc">Custo da entrega (R$)</label><input id="ventc" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0,00"></div>
         <div class="w"><label for="vpag">Pagamento (use “Marketing” para peças enviadas a influenciadoras)</label><select id="vpag"><option>Pix</option><option>Crédito</option><option>Marketing</option><option>Outro</option></select></div>
         <div class="w"><label for="vq">Peças desta venda (opcional)</label><input id="vq" type="search" placeholder="Buscar peça por nome ou código"><div class="pk" id="vpk"></div></div>
         <div class="w"><label for="vobs">Observações</label><input id="vobs" maxlength="120" placeholder="Entrega, desconto, combinado…"></div>
@@ -323,8 +326,8 @@ fillTam();fill('cat',CATS);fill('st',STATUS);fill('estado',ESTADOS);$('estado').
 
 let vendas=[],editingV=null,pendingDelV=null,vSel=new Set(),vValAuto=true;
 const VCAT='__venda';let jaLimpou=true;
-const vDe=c=>{let o={};try{o=JSON.parse(c.descricao)||{}}catch(e){}return{id:c.id,cliente:o.cliente||'',pag:o.pag||'',pecas:Array.isArray(o.pecas)?o.pecas:[],obs:o.obs||'',valor:Number(c.valor)||0,data:c.data||null,criado:c.criado}};
-const vPara=v=>({id:v.id,descricao:JSON.stringify({cliente:v.cliente,pag:v.pag,pecas:v.pecas,obs:v.obs}),categoria:VCAT,valor:v.valor,data:v.data,criado:v.criado});
+const vDe=c=>{let o={};try{o=JSON.parse(c.descricao)||{}}catch(e){}return{id:c.id,cliente:o.cliente||'',pag:o.pag||'',pecas:Array.isArray(o.pecas)?o.pecas:[],obs:o.obs||'',ent:Number(o.ent)||0,entc:Number(o.entc)||0,valor:Number(c.valor)||0,data:c.data||null,criado:c.criado}};
+const vPara=v=>({id:v.id,descricao:JSON.stringify({cliente:v.cliente,pag:v.pag,pecas:v.pecas,obs:v.obs,ent:v.ent||0,entc:v.entc||0}),categoria:VCAT,valor:v.valor,data:v.data,criado:v.criado});
 let fGen=[],fFaixa=[];
 const FAIXAS=[['bebe','Bebê (RN–12m)'],['1-2','1–2 anos'],['3-6','3–6 anos'],['calcados','Calçados'],['sem','Sem tamanho']];
 /* mesma regra de faixa do site; peça sem tamanho fica em "Sem tamanho" */
@@ -463,10 +466,11 @@ function renderVendas(){
   const n=v=>Number(v)||0,mes=hoje().slice(0,7);
   $('vMes').textContent=brl(vendas.filter(v=>(v.data||'').slice(0,7)===mes).reduce((a,v)=>a+n(v.valor),0));
   $('vTot').textContent=brl(vendas.reduce((a,v)=>a+n(v.valor),0));$('vQtd').textContent=vendas.filter(v=>v.pag!=='Marketing').length;
+  const eC=vendas.reduce((a,v)=>a+n(v.ent),0),eG=vendas.reduce((a,v)=>a+n(v.entc),0);$('vEnt').textContent=brl(eC-eG);$('vEntL').textContent='saldo de entregas (cobrado '+brl(eC)+' · gasto '+brl(eG)+')';
   const porId={};items.forEach(i=>{porId[i.id]=i});
   $('vlist').innerHTML=vendas.length?vendas.slice().sort((a,b)=>(b.data||'').localeCompare(a.data||'')||(Date.parse(b.criado)||0)-(Date.parse(a.criado)||0)).map(v=>{
     const ps=v.pecas.map(p=>porId[p]).filter(Boolean);
-    return '<li class="it" style="--sc:var(--clay)"><div class="top"><strong>'+esc(v.cliente)+'</strong><span class="pr">'+brl(v.valor)+'</span></div><div class="chips">'+(v.data?'<span class="chip">'+fd(v.data)+'</span>':'')+(v.pag?'<span class="chip">'+esc(v.pag)+'</span>':'')+'<span class="chip">'+ps.length+(ps.length===1?' peça':' peças')+'</span></div>'+
+    return '<li class="it" style="--sc:var(--clay)"><div class="top"><strong>'+esc(v.cliente)+'</strong><span class="pr">'+brl(v.valor)+'</span></div><div class="chips">'+(v.data?'<span class="chip">'+fd(v.data)+'</span>':'')+(v.pag?'<span class="chip">'+esc(v.pag)+'</span>':'')+'<span class="chip">'+ps.length+(ps.length===1?' peça':' peças')+'</span>'+(v.ent?'<span class="chip">entrega '+brl(v.ent)+'</span><span class="chip">recebido '+brl(n(v.valor)+n(v.ent))+'</span>':'')+(v.entc?'<span class="chip">custo entrega '+brl(v.entc)+'</span>':'')+'</div>'+
     (ps.length?'<ul class="vpl">'+ps.map(p=>'<li>'+esc([p.codigo,p.nome].filter(Boolean).join(' · '))+'</li>').join('')+'</ul>':'')+(v.obs?'<p class="obs">'+esc(v.obs)+'</p>':'')+
     '<div class="trio"><button class="bt" type="button" data-ve="'+esc(v.id)+'">'+IC.edit+'Editar</button>'+(pendingDelV===v.id?'<button class="bt del on" type="button" data-vd="'+esc(v.id)+'">Confirmar?</button>':'<button class="bt del" type="button" data-vd="'+esc(v.id)+'">'+IC.del+'Excluir</button>')+'</div></li>'}).join('')
     :'<li class="empty">Nenhuma venda registrada ainda.</li>';
@@ -490,13 +494,13 @@ const vMkt=()=>$('vpag').value==='Marketing';
 $('vpag').addEventListener('change',()=>{if(vMkt()){$('vval').required=false;$('vval').value='0';vValAuto=false}else{$('vval').required=true;if(Number($('vval').value)===0){$('vval').value='';vValAuto=true;const t=items.filter(i=>vSel.has(i.id)).reduce((a,i)=>a+(Number(i.preco)||0),0);if(t)$('vval').value=t.toFixed(2)}}});
 $('vcancel').addEventListener('click',resetV);
 $('vlist').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ve){const v=vendas.find(x=>x.id===b.dataset.ve);if(!v)return;editingV=v.id;vSel=new Set(v.pecas);vValAuto=false;$('vcli').value=v.cliente;$('vdata').value=v.data||'';$('vval').value=v.valor;$('vpag').value=v.pag||'Pix';$('vval').required=v.pag!=='Marketing';$('vobs').value=v.obs;$('vq').value='';$('vtitle').textContent='Editar venda';$('vsave').textContent='Salvar alterações';$('vcancel').hidden=false;$('dvenda').open=true;renderPk();$('fv').scrollIntoView({block:'start'});return}
+  if(b.dataset.ve){const v=vendas.find(x=>x.id===b.dataset.ve);if(!v)return;editingV=v.id;vSel=new Set(v.pecas);vValAuto=false;$('vcli').value=v.cliente;$('vdata').value=v.data||'';$('vval').value=v.valor;$('vent').value=v.ent||'';$('ventc').value=v.entc||'';$('vpag').value=v.pag||'Pix';$('vval').required=v.pag!=='Marketing';$('vobs').value=v.obs;$('vq').value='';$('vtitle').textContent='Editar venda';$('vsave').textContent='Salvar alterações';$('vcancel').hidden=false;$('dvenda').open=true;renderPk();$('fv').scrollIntoView({block:'start'});return}
   const id=b.dataset.vd;if(!id)return;
   if(pendingDelV===id){pendingDelV=null;const r=await sb.from('custos').delete().eq('id',id);if(r.error){msg('Não foi possível excluir'+err(r.error)+'.');return}vendas=vendas.filter(x=>x.id!==id);if(editingV===id)resetV();render();msg('Registro excluído. As peças continuam na etapa em que estavam.')}else{pendingDelV=id;render()}});
 $('fv').addEventListener('submit',async e=>{
   e.preventDefault();
   const old=vendas.find(x=>x.id===editingV);
-  const v={id:editingV||novoId('v'),cliente:$('vcli').value.trim(),valor:parseFloat($('vval').value)||0,data:$('vdata').value||hoje(),pag:$('vpag').value,pecas:[...vSel],obs:$('vobs').value.trim(),criado:old?old.criado:new Date().toISOString()};
+  const v={id:editingV||novoId('v'),cliente:$('vcli').value.trim(),valor:parseFloat($('vval').value)||0,ent:parseFloat($('vent').value)||0,entc:parseFloat($('ventc').value)||0,data:$('vdata').value||hoje(),pag:$('vpag').value,pecas:[...vSel],obs:$('vobs').value.trim(),criado:old?old.criado:new Date().toISOString()};
   if(!v.cliente)return;
   $('vsave').disabled=true;
   try{
