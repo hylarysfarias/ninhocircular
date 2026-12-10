@@ -318,7 +318,7 @@ const fotosDe=i=>Array.isArray(i.fotos)?i.fotos:[];
 let temCols=false;
 const vitr=i=>i.status==='À venda'||(temCols&&(i.status==='Vendida'||i.status==='Marketing'));
 const noSite=i=>vitr(i)&&fotosDe(i).length>0&&Number(i.preco)>0&&!i.oculta;
-const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');return '🪺 *'+i.nome+'*\n'+dts+'\n💰 '+brl(i.preco)};
+const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');const ob=String(i.obs||'').trim();return '🪺 *'+i.nome+'*\n'+dts+(ob?'\n📝 '+ob:'')+'\n💰 '+brl(i.preco)};
 function fillTam(){$('tam').innerHTML='<option value="">Escolha o tamanho</option>'+TAMS.map(v=>'<option>'+esc(v)+'</option>').join('')}
 function setTam(v){const c=$('tam');if(v&&![...c.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;c.appendChild(o)}c.value=v||''}
 function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
