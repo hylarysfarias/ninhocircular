@@ -32,19 +32,25 @@ Deno.serve(async (req) => {
 
   let imagens: string[] = [];
   let instrucoes = PROMPT;
+  let pedidos: string[] = [];
+  let config: Record<string, unknown> = {};
   try {
     const b = await req.json();
     imagens = (Array.isArray(b.imagens) ? b.imagens : []).filter((x: unknown) => typeof x === "string" && x.length < 2_000_000).slice(0, 3);
     // o painel pode mandar as instruções; assim dá para ajustar o estilo do título sem publicar a função de novo
     if (typeof b.prompt === "string" && b.prompt.length > 20 && b.prompt.length < 4000) instrucoes = b.prompt;
+    // o painel também pode indicar os modelos (em ordem de preferência) e ajustes de geração
+    if (Array.isArray(b.modelos)) pedidos = b.modelos.filter((m: unknown) => typeof m === "string" && /^gemini-[\w.\-]{1,60}$/.test(m)).slice(0, 6);
+    if (b.config && typeof b.config === "object" && !Array.isArray(b.config)) config = b.config;
   } catch (_) { /* corpo inválido */ }
   if (!imagens.length) return json({ erro: "Envie pelo menos uma foto." }, 400);
 
   const corpo = JSON.stringify({
     contents: [{ parts: [...imagens.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } })), { text: instrucoes }] }],
-    generationConfig: { temperature: 0.4, responseMimeType: "application/json" },
+    generationConfig: { responseMimeType: "application/json", ...config },
   });
-  const modelos = [Deno.env.get("GEMINI_MODEL"), "gemini-flash-latest", "gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-2.5-flash"].filter(Boolean) as string[];
+  // os "lite" vêm primeiro: respondem em poucos segundos; os demais ficam de reserva
+  const modelos = [...new Set([...pedidos, Deno.env.get("GEMINI_MODEL"), "gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.6-flash", "gemini-flash-latest"].filter(Boolean))] as string[];
 
   let ultimo = "";
   for (const m of modelos) {
