@@ -405,7 +405,13 @@ const LOTES=[{flag:'__lote1512',rotulo:'Cresci e Perdi (15/12)',data:'2026-12-15
   ['cp1512-1','Calça Zara','Calça','Zara','Bom, com sinais de uso',18],
   ['cp1512-2','Conjunto de verão','Conjunto','','Ótimo',22],
   ['cp1512-3','Shorts ou saia de moletinho (bebê)','Shorts','','Ótimo',15],
-  ['cp1512-4','Shorts ou saia de moletinho','Shorts','','Ótimo',15]]}];
+  ['cp1512-4','Shorts ou saia de moletinho','Shorts','','Ótimo',15]]},
+ {flag:'__lote1512b',rotulo:'compra de 15/12 (peças a cadastrar)',data:'2026-12-15',itens:[
+  ['gs1512-1','Peça a cadastrar','Outro','','Ótimo',9.9],
+  ['gs1512-2','Peça a cadastrar','Outro','','Ótimo',12],
+  ['gs1512-3','Peça a cadastrar','Outro','','Ótimo',12],
+  ['gs1512-4','Peça a cadastrar','Outro','','Ótimo',12],
+  ['gs1512-5','Peça a cadastrar','Outro','','Ótimo',18]]}];
 async function lotes(){
   for(const L of LOTES){if(flagsDB.has(L.flag))continue;flagsDB.add(L.flag);let n=0;
     try{
