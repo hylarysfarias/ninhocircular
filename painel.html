@@ -378,7 +378,7 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();limpaObs().then(fixCodigos);
+  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');flagsDB=new Set(todos.filter(c=>c.categoria==='__flag').map(c=>c.id));vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();limpaObs().then(fixCodigos).then(lotes);
 }
 /* entrada única: NF Milk&Co de 03/12/2026 (7 peças novas). Só cria o que ainda não existe; para de rodar em 10/12. */
 const LOTE=[
@@ -398,6 +398,22 @@ async function limpaObs(){
     const r=await sb.from('custos').upsert({id:'__limpaobs1',descricao:'observações antigas limpas',categoria:'__flag',valor:0,data:hoje(),criado:new Date().toISOString()});if(r.error)throw r.error;
     render();if(com.length)msg('Observações antigas apagadas em '+com.length+' peças. O que você escrever nesse campo agora aparece no site.');
   }catch(e){jaLimpou=false;msg('Não foi possível limpar as observações'+err(e)+'.')}
+}
+/* entradas únicas de notas de compra: cada lote roda uma vez só (marca no banco) e cria só o que ainda não existe */
+let flagsDB=new Set();
+const LOTES=[{flag:'__lote1512',rotulo:'Cresci e Perdi (15/12)',data:'2026-12-15',itens:[
+  ['cp1512-1','Calça Zara','Calça','Zara','Bom, com sinais de uso',18],
+  ['cp1512-2','Conjunto de verão','Conjunto','','Ótimo',22],
+  ['cp1512-3','Shorts ou saia de moletinho (bebê)','Shorts','','Ótimo',15],
+  ['cp1512-4','Shorts ou saia de moletinho','Shorts','','Ótimo',15]]}];
+async function lotes(){
+  for(const L of LOTES){if(flagsDB.has(L.flag))continue;flagsDB.add(L.flag);let n=0;
+    try{
+      for(const l of L.itens){if(items.some(i=>i.id===l[0]))continue;
+        await salvarPeca({id:l[0],codigo:await novoCodigo(),nome:l[1],tamanho:'',categoria:l[2],marca:l[3],estado:l[4],cor:'',gen:'Unissex',custo:l[5],preco:0,status:'Comprada',obs:'',dcompra:L.data,dvenda:null,canal:'—',fotos:[],criado:new Date().toISOString()});n++}
+      const r=await sb.from('custos').upsert({id:L.flag,descricao:'lote lançado: '+L.rotulo,categoria:'__flag',valor:0,data:hoje(),criado:new Date().toISOString()});if(r.error)throw r.error;
+      render();if(n)msg(n+' peças da nota '+L.rotulo+' lançadas em “Comprada”.');
+    }catch(e){flagsDB.delete(L.flag);msg('Não foi possível lançar as peças da nota'+err(e)+'.')}}
 }
 async function loteNF(){
   if(Date.now()>new Date('2026-12-10T00:00:00-03:00').getTime())return;
