@@ -350,12 +350,19 @@ async function delFotos(urls){const ps=urls.filter(u=>u.indexOf(PUB)===0).map(u=
 $('foto').addEventListener('change',async e=>{const fs=[...e.target.files];e.target.value='';let ign=0;for(const f of fs){if(fotos.length>=MAXF){ign++;continue}try{const b=await shrink(f);fotos.push({src:URL.createObjectURL(b),blob:b})}catch(x){msg('Não foi possível ler uma das fotos.')}}if(ign)msg('Máximo de '+MAXF+' fotos por peça.');renderThumbs()});
 /* título sugerido pela foto (função "titulo" no Supabase, com a IA gratuita do Google) */
 function fotoB64(src){return new Promise((ok,no)=>{const im=new Image();im.crossOrigin='anonymous';im.onerror=()=>no(new Error('foto'));im.onload=()=>{try{const s=Math.min(1,768/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8).split(',')[1])}catch(e){no(e)}};im.src=src})}
+const PROMPT_TITULO=`Você escreve títulos de vitrine para um brechó infantil. As fotos mostram UMA mesma peça. Olhe com atenção o corte, o comprimento e os detalhes antes de responder.
+Responda somente com JSON, neste formato: {"titulo": "...", "tipo": "...", "cor": "...", "marca": "..."}
+- titulo: curto e charmoso, em português do Brasil, com no máximo 45 caracteres, nesta ordem: tipo da peça + o detalhe que mais chama atenção + cor. O detalhe é o que diferencia a peça: babadinhos, lacinho, bordado, gola, botões, zíper, estampa (bichinhos, flores, listras, xadrez, poá), tricô, jeans, moletom, tule. Use diminutivo quando soar natural. Exemplos do estilo: "Vestido de babadinhos listrado azul", "Macacão de zíper com estampa étnica caramelo", "Body com gola bordada lilás", "Jardineira jeans com botões", "Conjunto de moletom com ursinho". Só a primeira letra maiúscula. Não escreva tamanho, preço, estado, emojis nem ponto final. Inclua a marca apenas se estiver legível na etiqueta ou na estampa, ou se a loja informar.
+- tipo: exatamente um destes: ${CATS.join(', ')}. Peça inteira com saia ou barra rodada é Vestido, não Blusa. Peça inteira com pernas é Macacão (com pé ou comprido) ou Romper (curto). Duas peças juntas é Conjunto.
+- cor: cor principal, em uma ou duas palavras.
+- marca: a marca, somente se estiver legível ou informada; caso contrário, "".`;
 async function sugerir(){
   if(!fotos.length){msg('Coloque pelo menos uma foto da peça antes de pedir a sugestão.');return}
   const b=$('sug');b.disabled=true;b.textContent='Lendo a foto…';
   try{
     const imagens=[];for(const f of fotos.slice(0,3))imagens.push(await fotoB64(f.src));
-    const r=await sb.functions.invoke('titulo',{body:{imagens}});
+    const mc=$('marca').value.trim();
+    const r=await sb.functions.invoke('titulo',{body:{imagens,prompt:PROMPT_TITULO+(mc?'\nA loja informou a marca: '+mc+'. Use essa marca.':'')}});
     if(r.error){let m='',det='';const cx=r.error.context;
       try{if(cx&&typeof cx.text==='function'){const t=await cx.text();det=(cx.status||'')+' '+t.slice(0,160);try{const j=JSON.parse(t);m=j.erro||'';if(j.detalhe)m+=' ['+j.detalhe+']'}catch(e){}}else det=String((cx&&cx.message)||r.error.message||'')}catch(e){}
       if(!m){if(/404|not.?found/i.test(det))m='Função “titulo” não encontrada no Supabase (confira o nome).';else m='A sugestão pela foto não respondeu.';m+=' Detalhe: '+(det.trim()||'sem resposta do servidor')}

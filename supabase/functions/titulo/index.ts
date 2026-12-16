@@ -31,15 +31,18 @@ Deno.serve(async (req) => {
   if (!chave) return json({ erro: "Falta cadastrar o segredo GEMINI_API_KEY no Supabase." }, 500);
 
   let imagens: string[] = [];
+  let instrucoes = PROMPT;
   try {
     const b = await req.json();
     imagens = (Array.isArray(b.imagens) ? b.imagens : []).filter((x: unknown) => typeof x === "string" && x.length < 2_000_000).slice(0, 3);
+    // o painel pode mandar as instruções; assim dá para ajustar o estilo do título sem publicar a função de novo
+    if (typeof b.prompt === "string" && b.prompt.length > 20 && b.prompt.length < 4000) instrucoes = b.prompt;
   } catch (_) { /* corpo inválido */ }
   if (!imagens.length) return json({ erro: "Envie pelo menos uma foto." }, 400);
 
   const corpo = JSON.stringify({
-    contents: [{ parts: [...imagens.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } })), { text: PROMPT }] }],
-    generationConfig: { temperature: 0.2, responseMimeType: "application/json" },
+    contents: [{ parts: [...imagens.map((d) => ({ inline_data: { mime_type: "image/jpeg", data: d } })), { text: instrucoes }] }],
+    generationConfig: { temperature: 0.4, responseMimeType: "application/json" },
   });
   const modelos = [Deno.env.get("GEMINI_MODEL"), "gemini-flash-latest", "gemini-3.6-flash", "gemini-flash-lite-latest", "gemini-2.5-flash"].filter(Boolean) as string[];
 
