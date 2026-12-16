@@ -411,7 +411,9 @@ const LOTES=[{flag:'__lote1512',rotulo:'Cresci e Perdi (15/12)',data:'2026-12-15
   ['gs1512-2','Peça a cadastrar','Outro','','Ótimo',12],
   ['gs1512-3','Peça a cadastrar','Outro','','Ótimo',12],
   ['gs1512-4','Peça a cadastrar','Outro','','Ótimo',12],
-  ['gs1512-5','Peça a cadastrar','Outro','','Ótimo',18]]}];
+  ['gs1512-5','Peça a cadastrar','Outro','','Ótimo',18]]},
+ {flag:'__lote1512c',rotulo:'compra de 15/12 (vestido)',data:'2026-12-15',itens:[
+  ['gs1512-6','Vestido a cadastrar','Vestido','','Ótimo',20]]}];
 async function lotes(){
   for(const L of LOTES){if(flagsDB.has(L.flag))continue;flagsDB.add(L.flag);let n=0;
     try{
