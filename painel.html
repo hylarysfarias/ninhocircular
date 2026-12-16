@@ -385,7 +385,7 @@ async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');flagsDB=new Set(todos.filter(c=>c.categoria==='__flag').map(c=>c.id));vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();limpaObs().then(fixCodigos).then(lotes);
+  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');flagsDB=new Set(todos.filter(c=>c.categoria==='__flag').map(c=>c.id));vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();limpaObs().then(fixCodigos).then(lotes).then(vlotes);
 }
 /* entrada única: NF Milk&Co de 03/12/2026 (7 peças novas). Só cria o que ainda não existe; para de rodar em 10/12. */
 const LOTE=[
@@ -429,6 +429,19 @@ async function lotes(){
       const r=await sb.from('custos').upsert({id:L.flag,descricao:'lote lançado: '+L.rotulo,categoria:'__flag',valor:0,data:hoje(),criado:new Date().toISOString()});if(r.error)throw r.error;
       render();if(n)msg(n+' peças da nota '+L.rotulo+' lançadas em “Comprada”.');
     }catch(e){flagsDB.delete(L.flag);msg('Não foi possível lançar as peças da nota'+err(e)+'.')}}
+}
+/* vendas lançadas a pedido: cada uma roda uma vez só (marca no banco), acha as peças pelo código e marca como vendidas */
+const VLOTES=[{flag:'__vd1612a',id:'v-1612a',cliente:'Preencher nome',data:'2026-12-16',pag:'Pix',valor:151,ent:10,entc:0,obs:'',cods:['NC-103','NC-053','NC-036','NC-025','NC-023','NC-011','NC-160']}];
+async function vlotes(){
+  for(const L of VLOTES){if(flagsDB.has(L.flag)||vendas.some(v=>v.id===L.id))continue;flagsDB.add(L.flag);
+    try{
+      const ach=L.cods.map(c=>items.find(i=>i.codigo===c)),pcs=ach.filter(Boolean),falta=L.cods.filter((c,k)=>!ach[k]),ja=pcs.filter(i=>i.status==='Vendida'||i.status==='Marketing').map(i=>i.codigo);
+      const v={id:L.id,cliente:L.cliente,valor:L.valor,ent:L.ent,entc:L.entc,data:L.data,pag:L.pag,pecas:pcs.map(i=>i.id),obs:L.obs,criado:new Date().toISOString()};
+      let r=await sb.from('custos').upsert(vPara(v));if(r.error)throw r.error;vendas.push(v);
+      for(const it of pcs.filter(i=>i.status!=='Vendida'))await salvarPeca({...it,status:'Vendida',dvenda:L.data,canal:it.canal&&it.canal!=='—'?it.canal:'WhatsApp'});
+      r=await sb.from('custos').upsert({id:L.flag,descricao:'venda lançada: '+L.id,categoria:'__flag',valor:0,data:hoje(),criado:new Date().toISOString()});if(r.error)throw r.error;
+      render();msg('Venda de '+fd(L.data)+' lançada: '+pcs.length+' peças marcadas como “Vendida”. Abra a aba Vendas e toque em editar para pôr o nome da cliente.'+(falta.length?' Não achei: '+falta.join(', ')+' — inclua na venda pela aba Vendas.':'')+(ja.length?' Atenção: '+ja.join(', ')+' já estava(m) fora de venda.':''));
+    }catch(e){flagsDB.delete(L.flag);msg('Não foi possível lançar a venda'+err(e)+'.')}}
 }
 async function loteNF(){
   if(Date.now()>new Date('2026-12-10T00:00:00-03:00').getTime())return;
