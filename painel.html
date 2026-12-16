@@ -299,7 +299,7 @@ const siteFotos=c=>{const n=SITE[c]||0,b='fotos/'+String(c).toLowerCase();return
 const svg=d=>'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>';
 const IC={zap:svg('<path d="M21 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20.5l1.7-5A8.5 8.5 0 1 1 21 11.5z"/>'),down:svg('<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>'),edit:svg('<path d="M4 20h4L19 9l-4-4L4 16v4zM13.5 6.5l4 4"/>'),del:svg('<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/>')};
 const STATUS=['Comprada','À venda','Vendida','Marketing'];
-const TAMS=['Prematuro','RN','0-3 meses','3-6 meses','6-9 meses','9-12 meses','1 ano','2 anos','3 anos','4 anos','5 anos','6 anos','Nº 14','Nº 15','Nº 16','Nº 17','Nº 18','Nº 19','Nº 20','Nº 21','Nº 22','Nº 23','Nº 24','Nº 25','Nº 26','Nº 27','Nº 28','Nº 29','Nº 30'];
+const TAMS=['Prematuro','RN','0-3 meses','3-6 meses','6-9 meses','9-12 meses','12-18 meses','18-24 meses','1 ano','2 anos','3 anos','4 anos','5 anos','6 anos','Nº 14','Nº 15','Nº 16','Nº 17','Nº 18','Nº 19','Nº 20','Nº 21','Nº 22','Nº 23','Nº 24','Nº 25','Nº 26','Nº 27','Nº 28','Nº 29','Nº 30'];
 const CATS=['Body','Romper','Macacão','Conjunto','Vestido','Camiseta','Blusa','Camisa','Calça','Shorts','Saia','Casaco','Pijama','Calçado','Acessório','Outro'];
 function setCat(v){const c=$('cat');if(v&&![...c.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;c.appendChild(o)}c.value=v||CATS[0]}
 const ESTADOS=['Novo','Ótimo','Muito bom','Bom, com sinais de uso'];const CANAIS=['—','Instagram','WhatsApp','Presencial','Outro'];
@@ -331,7 +331,7 @@ const vPara=v=>({id:v.id,descricao:JSON.stringify({cliente:v.cliente,pag:v.pag,p
 let fGen=[],fFaixa=[];
 const FAIXAS=[['bebe','Bebê (RN–12m)'],['1-2','1–2 anos'],['3-6','3–6 anos'],['calcados','Calçados'],['sem','Sem tamanho']];
 /* mesma regra de faixa do site; peça sem tamanho fica em "Sem tamanho" */
-function faixaP(i){const t=String(i.tamanho||'');if(i.categoria==='Calçado'||/^N[ºo°]/.test(t))return 'calcados';if(!t)return 'sem';if(/^RN|^Prem|mes/i.test(t))return 'bebe';return parseInt(t,10)>=3?'3-6':'1-2'}
+function faixaP(i){const t=String(i.tamanho||'');if(i.categoria==='Calçado'||/^N[ºo°]/.test(t))return 'calcados';if(!t)return 'sem';if(/^RN|^Prem/i.test(t))return 'bebe';if(/mes/i.test(t))return parseInt(t,10)>=12?'1-2':'bebe';return parseInt(t,10)>=3?'3-6':'1-2'}
 const passaF=i=>(!fGen.length||fGen.some(g=>i.gen===g||(i.gen||'Unissex')==='Unissex'))&&(!fFaixa.length||fFaixa.indexOf(faixaP(i))>=0);
 function renderFiltros(){
   const ch=(g,v,t,on)=>'<button type="button" class="fchip" data-g="'+g+'" data-v="'+v+'" aria-pressed="'+(on?'true':'false')+'">'+t+'</button>';
