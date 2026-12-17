@@ -93,6 +93,8 @@ section[id]{scroll-margin-top:112px}
 .filtros{margin-top:18px;display:grid;gap:8px}
 .frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;justify-content:safe center}
 .frow::-webkit-scrollbar{display:none}
+.frow.sub .chip{font-size:.8rem;padding:6px 12px;min-height:36px;border-style:dashed}
+.frow.sub .chip.on{border-style:solid;background:var(--olive);border-color:var(--olive)}
 .chip{flex:none;font:800 .88rem Nunito,sans-serif;color:var(--olive);background:#FFF8EF;border:2px solid #E3CDB2;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--clay);border-color:var(--clay);color:#FBF0E4}
 .fcount{margin:10px 0 0;font-size:.88rem;color:var(--mut);font-weight:700}
@@ -279,16 +281,21 @@ function frete(){var r=document.querySelector('input[name="receb"]:checked');if(
 document.getElementById("saco").addEventListener("change",function(){render()});
 var FAIXAS=[["bebe","Bebê (RN–12m)"],["1-2","1–2 anos"],["3-6","3–6 anos"],["calcados","Calçados"]];
 var GENS=[["menina","Menina"],["menino","Menino"]];
-var fGen=[],fFaixa=[];
+var SUBS=[["rn","RN"],["0-3","0–3 meses"],["3-6","3–6 meses"],["6-9","6–9 meses"],["9-12","9–12 meses"]];
+var fGen=[],fFaixa=[],fSub=[];
+function subDe(p){var t=String(p.tam||"");if(/^\s*(RN|Prem)/i.test(t))return "rn";var m=t.match(/(\d+)\s*[-–a]\s*(\d+)\s*m/i);return m?m[1]+"-"+m[2]:""}
 function passaGen(p,g){return !g||p.gen===g||p.gen==="unissex"}
-function passa(p){return (!fGen.length||fGen.some(function(g){return passaGen(p,g)}))&&(!fFaixa.length||fFaixa.indexOf(p.faixa)>=0)}
+function passa(p){return (!fGen.length||fGen.some(function(g){return passaGen(p,g)}))&&(!fFaixa.length||fFaixa.indexOf(p.faixa)>=0)&&(!fSub.length||p.faixa!=="bebe"||fSub.indexOf(subDe(p))>=0)}
 function chip(grupo,val,txt,on){return '<button type="button" class="chip'+(on?" on":"")+'" data-g="'+grupo+'" data-v="'+val+'" aria-pressed="'+(on?"true":"false")+'">'+txt+'</button>'}
 function renderFiltros(){
   var gens=GENS.filter(function(x){return PECAS.some(function(p){return passaGen(p,x[0])})});
   var faixas=FAIXAS.filter(function(x){return PECAS.some(function(p){return p.faixa===x[0]})});
+  if(fFaixa.indexOf("bebe")<0)fSub.length=0;
+  var subs=fFaixa.indexOf("bebe")<0?[]:SUBS.filter(function(x){return PECAS.some(function(p){return p.faixa==="bebe"&&subDe(p)===x[0]})});
   document.getElementById("filtros").innerHTML=
     '<div class="frow">'+chip("gen","","Todos",!fGen.length)+gens.map(function(x){return chip("gen",x[0],x[1],fGen.indexOf(x[0])>=0)}).join("")+'</div>'+
-    '<div class="frow">'+chip("faixa","","Todos",!fFaixa.length)+faixas.map(function(x){return chip("faixa",x[0],x[1],fFaixa.indexOf(x[0])>=0)}).join("")+'</div>';
+    '<div class="frow">'+chip("faixa","","Todos",!fFaixa.length)+faixas.map(function(x){return chip("faixa",x[0],x[1],fFaixa.indexOf(x[0])>=0)}).join("")+'</div>'+
+    (subs.length>1?'<div class="frow sub">'+chip("sub","","Todos os bebês",!fSub.length)+subs.map(function(x){return chip("sub",x[0],x[1],fSub.indexOf(x[0])>=0)}).join("")+'</div>':'');
 }
 document.getElementById("prods").addEventListener("click",function(e){
   var t=e.target.closest(".thumbs img");if(!t)return;
@@ -332,7 +339,7 @@ document.getElementById("prods").addEventListener("click",function(e){
 })();
 document.getElementById("filtros").addEventListener("click",function(e){
   var b=e.target.closest(".chip");if(!b)return;
-  var arr=b.getAttribute("data-g")==="gen"?fGen:fFaixa,v=b.getAttribute("data-v"),i=arr.indexOf(v);
+  var g=b.getAttribute("data-g"),arr=g==="gen"?fGen:g==="sub"?fSub:fFaixa,v=b.getAttribute("data-v"),i=arr.indexOf(v);
   if(!v){arr.length=0}else if(i>=0){arr.splice(i,1)}else{arr.push(v)}
   var sx=[].map.call(document.querySelectorAll("#filtros .frow"),function(r){return r.scrollLeft});
   render();
