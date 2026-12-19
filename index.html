@@ -100,12 +100,14 @@ body{padding-top:var(--topoH,100px)}
 .menu a{color:var(--olive);font-weight:800;font-size:.95rem;text-decoration:none;padding:10px 12px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 .menu a:hover{color:var(--clay)}
 @media(min-width:760px){.topoIn{padding:8px 22px}.menu{order:1;flex:1 1 auto;justify-content:center}section[id]{scroll-margin-top:calc(var(--topoH,62px) + 14px)}body{padding-top:var(--topoH,62px)}}
-.filtros{margin-top:18px;display:grid;gap:8px}
-.frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;justify-content:safe center}
+.filtros{margin:10px auto 0;display:grid;gap:12px;max-width:560px;background:#FFF8EF;border:1px solid #EBD9C3;border-radius:18px;padding:14px 14px 12px;text-align:left}
+.flbl{display:block;font:800 .72rem Nunito,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:var(--mut);margin:0 0 7px 2px}
+.flimpa{justify-self:start;background:none;border:0;padding:4px 2px;font:800 .86rem Nunito,sans-serif;color:var(--clay);text-decoration:underline;cursor:pointer}
+.frow{display:flex;flex-wrap:wrap;gap:7px}
 .frow::-webkit-scrollbar{display:none}
 .frow.sub .chip{font-size:.8rem;padding:6px 12px;min-height:36px;border-style:dashed}
 .frow.sub .chip.on{border-style:solid;background:var(--olive);border-color:var(--olive)}
-.chip{flex:none;font:800 .88rem Nunito,sans-serif;color:var(--olive);background:#FFF8EF;border:2px solid #E3CDB2;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
+.chip{flex:none;font:800 .86rem Nunito,sans-serif;color:var(--olive);background:#FFF8EF;border:2px solid #E3CDB2;border-radius:999px;padding:8px 14px;min-height:40px;cursor:pointer;white-space:nowrap}
 .chip.on{background:var(--clay);border-color:var(--clay);color:#FBF0E4}
 .busca{position:relative;max-width:460px;margin:18px auto 0;color:var(--mut)}
 .busca svg{position:absolute;left:16px;top:50%;transform:translateY(-50%);pointer-events:none}
@@ -114,12 +116,13 @@ body{padding-top:var(--topoH,100px)}
 .busca input:focus{border-color:var(--clay)}
 .busca input::-webkit-search-cancel-button{-webkit-appearance:none}
 #buscaX{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--mut);font:800 1.5rem/1 Nunito,sans-serif;cursor:pointer}
-.busca+.filtros{margin-top:12px}
 .ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
-.ordrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
-.ordrow .fcount{margin:0}
-.ord{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;color:var(--mut)}
-.ord select{font:800 .88rem Nunito,sans-serif;color:var(--olive);background:#FFF8EF;border:2px solid #E3CDB2;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}
+.barra{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:560px;margin:12px auto 0}
+.barra .fcount{margin:0}
+.barraR{display:flex;gap:8px;flex:none}
+.pillb{display:inline-flex;align-items:center;gap:6px;font:800 .88rem Nunito,sans-serif;color:var(--olive);background:#FFF8EF;border:2px solid #E3CDB2;border-radius:999px;padding:6px 13px;min-height:40px;cursor:pointer}
+#fbtn.on{background:var(--clay);border-color:var(--clay);color:#FBF0E4}
+select.pillb{padding-right:10px}
 .fcount{margin:10px 0 0;font-size:.88rem;color:var(--mut);font-weight:700}
 .vazio{grid-column:1/-1;background:#FFF8EF;border:1px dashed #E3CDB2;border-radius:20px;padding:26px 16px;color:var(--mut);font-weight:700}
 .vazio button{display:block;margin:12px auto 0;font:800 .9rem Nunito,sans-serif;color:var(--clay);background:none;border:2px solid var(--clay);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
@@ -200,8 +203,8 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
     <h2>Disponíveis agora</h2>
     <p>Toca em "Adicionar à sacolinha" e finaliza pelo WhatsApp — simples assim.</p>
     <div class="busca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" id="busca" placeholder="Pesquisar peça ou marca…" aria-label="Pesquisar peças" autocomplete="off" enterkeyhint="search"><button type="button" id="buscaX" aria-label="Limpar pesquisa" hidden>×</button></div>
+    <div class="barra"><p class="fcount" id="fcount" aria-live="polite"></p><span class="barraR"><button type="button" id="fbtn" class="pillb" aria-expanded="false" aria-controls="filtros"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="fbtnT">Filtrar</span></button><select id="ord" class="pillb" aria-label="Ordenar peças"><option value="">Novidades</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></span></div>
     <div class="filtros" id="filtros" aria-label="Filtrar peças"></div>
-    <div class="ordrow"><p class="fcount" id="fcount" aria-live="polite"></p><label class="ord"><span>Ordenar:</span><select id="ord" aria-label="Ordenar peças"><option value="">Novidades</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label></div>
     <div class="prods" id="prods"></div>
   </section>
 
@@ -317,7 +320,7 @@ document.getElementById("saco").addEventListener("change",function(){render()});
 var FAIXAS=[["bebe","Bebê (RN–12m)"],["1-2","1–2 anos"],["3-6","3–6 anos"],["calcados","Calçados"]];
 var GENS=[["menina","Menina"],["menino","Menino"]];
 var SUBS=[["rn","RN"],["0-3","0–3 meses"],["3-6","3–6 meses"],["6-9","6–9 meses"],["9-12","9–12 meses"]];
-var fGen=[],fFaixa=[],fSub=[],fBusca=[];
+var fGen=[],fFaixa=[],fSub=[],fBusca=[],fOpen=false;
 function semAc(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`´]/g,"")}
 function textoDe(p){if(!p._t)p._t=semAc([p.nome,p.marca,p.tam,p.estado,p.obs,p.id,p.gen,p.faixa==="calcados"?"calcado sapato tenis":"",p.faixa==="bebe"?"bebe":""].join(" "));return p._t}
 function passaBusca(p){if(!fBusca.length)return true;var t=textoDe(p);return fBusca.every(function(w){return t.indexOf(w)>=0})}
@@ -330,10 +333,14 @@ function renderFiltros(){
   var faixas=FAIXAS.filter(function(x){return PECAS.some(function(p){return p.faixa===x[0]})});
   if(fFaixa.indexOf("bebe")<0)fSub.length=0;
   var subs=fFaixa.indexOf("bebe")<0?[]:SUBS.filter(function(x){return PECAS.some(function(p){return p.faixa==="bebe"&&subDe(p)===x[0]})});
+  var nf=fGen.length+fFaixa.length+fSub.length;
+  document.getElementById("fbtnT").textContent=nf?"Filtros ("+nf+")":"Filtrar";
+  var fb=document.getElementById("fbtn");fb.classList.toggle("on",nf>0);fb.setAttribute("aria-expanded",fOpen?"true":"false");
   document.getElementById("filtros").innerHTML=
-    '<div class="frow">'+chip("gen","","Todos",!fGen.length)+gens.map(function(x){return chip("gen",x[0],x[1],fGen.indexOf(x[0])>=0)}).join("")+'</div>'+
-    '<div class="frow">'+chip("faixa","","Todos",!fFaixa.length)+faixas.map(function(x){return chip("faixa",x[0],x[1],fFaixa.indexOf(x[0])>=0)}).join("")+'</div>'+
-    (subs.length>1?'<div class="frow sub">'+chip("sub","","Todos os bebês",!fSub.length)+subs.map(function(x){return chip("sub",x[0],x[1],fSub.indexOf(x[0])>=0)}).join("")+'</div>':'');
+    '<div><span class="flbl">Para quem</span><div class="frow">'+chip("gen","","Todos",!fGen.length)+gens.map(function(x){return chip("gen",x[0],x[1],fGen.indexOf(x[0])>=0)}).join("")+'</div></div>'+
+    '<div><span class="flbl">Tamanho</span><div class="frow">'+chip("faixa","","Todos",!fFaixa.length)+faixas.map(function(x){return chip("faixa",x[0],x[1],fFaixa.indexOf(x[0])>=0)}).join("")+'</div></div>'+
+    (subs.length>1?'<div><span class="flbl">Tamanho do bebê</span><div class="frow sub">'+chip("sub","","Todos",!fSub.length)+subs.map(function(x){return chip("sub",x[0],x[1],fSub.indexOf(x[0])>=0)}).join("")+'</div></div>':'')+
+    (nf?'<button type="button" class="flimpa" id="flimpa">Limpar filtros</button>':'');
 }
 document.getElementById("prods").addEventListener("click",function(e){
   var t=e.target.closest(".thumbs img");if(!t)return;
@@ -381,7 +388,9 @@ function limpaBusca(){bI.value="";fBusca=[];bX.hidden=true}
 bI.addEventListener("input",function(){clearTimeout(bT);bT=setTimeout(function(){fBusca=semAc(bI.value).split(/\s+/).filter(Boolean);bX.hidden=!bI.value;render()},120)});
 bI.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault();bI.blur()}});
 bX.addEventListener("click",function(){limpaBusca();render();bI.focus()});
+document.getElementById("fbtn").addEventListener("click",function(){fOpen=!fOpen;render()});
 document.getElementById("filtros").addEventListener("click",function(e){
+  if(e.target.id==="flimpa"){fGen.length=0;fFaixa.length=0;fSub.length=0;render();return}
   var b=e.target.closest(".chip");if(!b)return;
   var g=b.getAttribute("data-g"),arr=g==="gen"?fGen:g==="sub"?fSub:fFaixa,v=b.getAttribute("data-v"),i=arr.indexOf(v);
   if(!v){arr.length=0}else if(i>=0){arr.splice(i,1)}else{arr.push(v)}
@@ -395,8 +404,8 @@ function render(){
   var fe=fechado();var lista=fe?[]:PECAS.filter(passa);
   var oo=document.getElementById("ord").value;
   if(oo){var gk=function(p){return p.off?(p.vend?2:1):0};lista=lista.map(function(p,i){return [p,i]}).sort(function(a,b){return gk(a[0])-gk(b[0])||(oo==="menor"?a[0].preco-b[0].preco:b[0].preco-a[0].preco)||a[1]-b[1]}).map(function(x){return x[0]})}
-  document.querySelector(".ordrow").style.display=fe?"none":"";
-  document.getElementById("filtros").style.display=fe?"none":"";
+  document.querySelector(".barra").style.display=fe?"none":"";document.querySelector(".busca").style.display=fe?"none":"";
+  document.getElementById("filtros").style.display=(fe||!fOpen)?"none":"";
   var lh=document.querySelector("#loja h2"),lp=document.querySelector("#loja h2+p");
   if(lh)lh.textContent=fe?"A loja abre hoje, às 20h":"Disponíveis agora";if(lp)lp.style.display=fe?"none":"";
   document.getElementById("fcount").textContent=fe?"":lista.length===1?"1 peça":lista.length+" peças";
