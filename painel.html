@@ -179,7 +179,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
   </section>
 
   <div id="app" hidden>
-  <div class="barra"><a href="./" target="_blank" rel="noopener">Ver o site ↗</a><span style="display:flex;gap:8px"><button class="btn alt" type="button" id="resumoB">Copiar resumo</button><button class="btn alt" type="button" id="sair">Sair</button></span></div>
+  <div class="barra"><a href="./" target="_blank" rel="noopener">Ver o site ↗</a><span style="display:flex;gap:8px"><button class="btn alt" type="button" id="resumoB" disabled>Carregando…</button><button class="btn alt" type="button" id="sair">Sair</button></span></div>
   <p class="sub">O que estiver “À venda” com foto e preço aparece no site na hora. Vendidas e de marketing aparecem como indisponíveis.</p>
 
   <section class="stats" aria-label="Resumo">
@@ -381,11 +381,12 @@ function renderThumbs(){$('thumbs').innerHTML=fotos.map((f,k)=>'<div class="th">
 $('thumbs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.x!=null)fotos.splice(+b.dataset.x,1);else if(b.dataset.p!=null){const s=fotos.splice(+b.dataset.p,1)[0];fotos.unshift(s)}renderThumbs()});
 
 /* ---------- dados ---------- */
+let carregou=false;
 async function carregar(){
   msg('Carregando…');
   const [a,b]=await Promise.all([sb.from('pecas').select('*'),sb.from('custos').select('*')]);
   if(a.error||b.error){msg('Não foi possível carregar o estoque agora'+err(a.error||b.error)+'.');return}
-  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');flagsDB=new Set(todos.filter(c=>c.categoria==='__flag').map(c=>c.id));vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);msg('');render();loteNF();limpaObs().then(fixCodigos).then(lotes).then(vlotes);
+  items=(a.data||[]).map(i=>STATUS.indexOf(i.status)<0?{...i,status:'Comprada'}:i);const todos=b.data||[];custos=todos.filter(c=>String(c.categoria||'').slice(0,2)!=='__');jaLimpou=todos.some(c=>c.id==='__limpaobs1');flagsDB=new Set(todos.filter(c=>c.categoria==='__flag').map(c=>c.id));vendas=todos.filter(c=>c.categoria===VCAT).map(vDe);temCols=items.some(i=>'oculta' in i);carregou=true;$('resumoB').disabled=false;$('resumoB').textContent='Copiar resumo';msg('');render();loteNF();limpaObs().then(fixCodigos).then(lotes).then(vlotes);
 }
 /* entrada única: NF Milk&Co de 03/12/2026 (7 peças novas). Só cria o que ainda não existe; para de rodar em 10/12. */
 const LOTE=[
@@ -507,6 +508,7 @@ function resumoTxt(){
   return L.join('\n');
 }
 async function copiarResumo(){
+  if(!carregou){msg('O estoque ainda está carregando. Espera aparecer as peças e toca de novo.');return}
   const t=resumoTxt();let ok=false;
   try{await navigator.clipboard.writeText(t);ok=true}catch(e){
     try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
