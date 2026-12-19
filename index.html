@@ -114,6 +114,10 @@ body{padding-top:var(--topoH,100px)}
 .busca input::-webkit-search-cancel-button{-webkit-appearance:none}
 #buscaX{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--mut);font:800 1.5rem/1 Nunito,sans-serif;cursor:pointer}
 .busca+.filtros{margin-top:12px}
+.ordrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
+.ordrow .fcount{margin:0}
+.ord{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;color:var(--mut)}
+.ord select{font:800 .88rem Nunito,sans-serif;color:var(--olive);background:#FFF8EF;border:2px solid #E3CDB2;border-radius:999px;padding:6px 12px;min-height:38px;cursor:pointer}
 .fcount{margin:10px 0 0;font-size:.88rem;color:var(--mut);font-weight:700}
 .vazio{grid-column:1/-1;background:#FFF8EF;border:1px dashed #E3CDB2;border-radius:20px;padding:26px 16px;color:var(--mut);font-weight:700}
 .vazio button{display:block;margin:12px auto 0;font:800 .9rem Nunito,sans-serif;color:var(--clay);background:none;border:2px solid var(--clay);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer}
@@ -192,9 +196,9 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
     <p class="script">prontinhas pra um novo ninho</p>
     <h2>Disponíveis agora</h2>
     <p>Toca em "Adicionar à sacolinha" e finaliza pelo WhatsApp — simples assim.</p>
-    <div class="busca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" id="busca" placeholder="Pesquisar peça, marca, tamanho…" aria-label="Pesquisar peças" autocomplete="off" enterkeyhint="search"><button type="button" id="buscaX" aria-label="Limpar pesquisa" hidden>×</button></div>
+    <div class="busca"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg><input type="search" id="busca" placeholder="Pesquisar peça ou marca…" aria-label="Pesquisar peças" autocomplete="off" enterkeyhint="search"><button type="button" id="buscaX" aria-label="Limpar pesquisa" hidden>×</button></div>
     <div class="filtros" id="filtros" aria-label="Filtrar peças"></div>
-    <p class="fcount" id="fcount" aria-live="polite"></p>
+    <div class="ordrow"><p class="fcount" id="fcount" aria-live="polite"></p><label class="ord"><span>Ordenar:</span><select id="ord" aria-label="Ordenar peças"><option value="">Novidades</option><option value="menor">Menor preço</option><option value="maior">Maior preço</option></select></label></div>
     <div class="prods" id="prods"></div>
   </section>
 
@@ -368,6 +372,7 @@ document.getElementById("prods").addEventListener("click",function(e){
     open(c.getAttribute("data-pid"),i);
   });
 })();
+document.getElementById("ord").addEventListener("change",function(){render()});
 var bI=document.getElementById("busca"),bX=document.getElementById("buscaX"),bT;
 function limpaBusca(){bI.value="";fBusca=[];bX.hidden=true}
 bI.addEventListener("input",function(){clearTimeout(bT);bT=setTimeout(function(){fBusca=semAc(bI.value).split(/\s+/).filter(Boolean);bX.hidden=!bI.value;render()},120)});
@@ -385,6 +390,9 @@ function render(){
   renderFiltros();
   var g=document.getElementById("prods");
   var fe=fechado();var lista=fe?[]:PECAS.filter(passa);
+  var oo=document.getElementById("ord").value;
+  if(oo){var gk=function(p){return p.off?(p.vend?2:1):0};lista=lista.map(function(p,i){return [p,i]}).sort(function(a,b){return gk(a[0])-gk(b[0])||(oo==="menor"?a[0].preco-b[0].preco:b[0].preco-a[0].preco)||a[1]-b[1]}).map(function(x){return x[0]})}
+  document.querySelector(".ordrow").style.display=fe?"none":"";
   document.getElementById("filtros").style.display=fe?"none":"";
   var lh=document.querySelector("#loja h2"),lp=document.querySelector("#loja h2+p");
   if(lh)lh.textContent=fe?"A loja abre hoje, às 20h":"Disponíveis agora";if(lp)lp.style.display=fe?"none":"";
