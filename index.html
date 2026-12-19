@@ -134,6 +134,13 @@ footer{background:var(--olive);color:var(--bege);text-align:center;padding:36px 
 footer::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;background:radial-gradient(circle at 15px 100%,var(--olive) 14.5px,transparent 15.5px) 0 0/30px 16px repeat-x}
 footer .script{color:var(--blob);margin-bottom:4px}
 footer p{color:var(--bege);font-size:.9rem;margin:4px 0 0}
+footer .fico{border-radius:50%;display:block;margin:0 auto 10px;background:var(--bg)}
+.fcols{display:grid;gap:22px;max-width:760px;margin:26px auto 0;padding-top:24px;border-top:1px dashed rgba(232,200,160,.45)}
+@media(min-width:640px){.fcols{grid-template-columns:repeat(3,1fr);text-align:left}}
+.fcols h4{margin:0 0 8px;font:800 .78rem Nunito,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:var(--blob)}
+.fcols a,.fcols span{display:block;color:var(--bege);font-size:.92rem;line-height:1.9;text-decoration:none}
+.fcols a:hover{text-decoration:underline}
+footer .fcopy{margin-top:26px;font-size:.78rem;opacity:.75}
 a.ig{color:var(--bg);font-weight:800;text-decoration:none}
 @media(max-width:540px){.steps{grid-template-columns:1fr;gap:10px}.step{display:flex;align-items:center;gap:14px;text-align:left}.step b{margin:0;flex:none}}
 </style>
@@ -450,9 +457,15 @@ render();
 </script>
 
 <footer>
+  <img src="icon-192.png" alt="" width="56" height="56" class="fico">
   <p class="script">de um ninho pra outro ♡</p>
-  <p>Ninho Circular · Brechó infantil · Londrina, PR</p>
-  <p><a class="ig" href="https://instagram.com/ninhocircular" target="_blank" rel="noopener">Instagram</a> · <a class="ig" href="https://wa.me/5543991900501" target="_blank" rel="noopener">WhatsApp</a></p>
+  <p>Brechó infantil · 0 a 6 anos · Londrina, PR</p>
+  <div class="fcols">
+    <div><h4>Loja</h4><a href="#loja">Peças disponíveis</a><a href="#venda">Venda pra gente</a><a href="#duvidas">Dúvidas frequentes</a></div>
+    <div><h4>Fale com a gente</h4><a href="https://wa.me/5543991900501" target="_blank" rel="noopener">WhatsApp (43) 99190-0501</a><a href="https://instagram.com/ninhocircular" target="_blank" rel="noopener">Instagram @ninhocircular</a><a href="https://chat.whatsapp.com/CtYoJqr2Mkq9qFa3v3MeNk" target="_blank" rel="noopener">Grupo do WhatsApp</a></div>
+    <div><h4>Compra</h4><span>Pix ou cartão em até 3x</span><span>Retirada grátis em Londrina</span><span>Entrega a partir de R$ 10,00</span></div>
+  </div>
+  <p class="fcopy">© 2026 Ninho Circular</p>
 </footer>
 </body>
 </html>
