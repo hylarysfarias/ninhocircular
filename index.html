@@ -79,8 +79,10 @@ p{margin:0 0 14px;color:var(--mut);font-weight:600}
 html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:540px){.prod{padding:10px;gap:6px}.prod b{font-size:.9rem}.prod .preco{font-size:1.05rem}.prod button{font-size:.82rem;padding:8px 8px}}
 html{scroll-behavior:smooth}
-section[id]{scroll-margin-top:112px}
-.topo{position:sticky;top:0;z-index:40;background:var(--bg);border-bottom:2px solid var(--clay);box-shadow:0 2px 10px rgba(74,58,44,.08)}
+section[id]{scroll-margin-top:calc(var(--topoH,100px) + 12px)}
+body{padding-top:var(--topoH,100px)}
+#topo{scroll-margin-top:240px}
+.topo{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--bg);border-bottom:2px solid var(--clay);box-shadow:0 2px 10px rgba(74,58,44,.08)}
 .topoIn{max-width:980px;margin:0 auto;padding:8px 16px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
 .marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:700 1.25rem/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;min-height:44px}
 .marca img{width:36px;height:36px;border-radius:50%}
@@ -89,7 +91,7 @@ section[id]{scroll-margin-top:112px}
 .menu{order:3;flex:1 0 100%;display:flex;justify-content:center;gap:4px}
 .menu a{color:var(--olive);font-weight:800;font-size:.95rem;text-decoration:none;padding:10px 12px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 .menu a:hover{color:var(--clay)}
-@media(min-width:760px){.topoIn{padding:8px 22px}.menu{order:1;flex:1 1 auto;justify-content:center}section[id]{scroll-margin-top:76px}}
+@media(min-width:760px){.topoIn{padding:8px 22px}.menu{order:1;flex:1 1 auto;justify-content:center}section[id]{scroll-margin-top:calc(var(--topoH,62px) + 14px)}body{padding-top:var(--topoH,62px)}}
 .filtros{margin-top:18px;display:grid;gap:8px}
 .frow{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 4px;scrollbar-width:none;justify-content:safe center}
 .frow::-webkit-scrollbar{display:none}
@@ -472,6 +474,10 @@ render();
 </footer>
 <button id="subir" type="button" aria-label="Voltar para o topo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
 <script>
+(function(){var t=document.querySelector(".topo");
+function h(){document.documentElement.style.setProperty("--topoH",t.offsetHeight+"px")}
+h();window.addEventListener("resize",h);window.addEventListener("load",h);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(h);
+})();
 (function(){var b=document.getElementById("subir");
 function v(){b.classList.toggle("on",(window.pageYOffset||document.documentElement.scrollTop)>700)}
 window.addEventListener("scroll",v,{passive:true});v();
