@@ -156,6 +156,7 @@ body{padding-top:var(--topoH,100px)}
 footer{background:var(--olive);color:var(--bege);text-align:center;padding:36px 20px 44px;position:relative;margin-top:60px}
 footer::before{content:"";position:absolute;left:0;right:0;top:-15px;height:16px;background:radial-gradient(circle at 15px 100%,var(--olive) 14.5px,transparent 15.5px) 0 0/30px 16px repeat-x}
 footer .script{color:var(--blob);margin-bottom:4px}
+footer .script .cor{width:.6em;height:.6em;vertical-align:-.02em;margin-left:.1em;color:var(--blob2)}
 footer p{color:var(--bege);font-size:.9rem;margin:4px 0 0}
 footer .fico{border-radius:50%;display:block;margin:0 auto 10px;background:var(--bg)}
 .fcols{display:grid;gap:22px;max-width:760px;margin:26px auto 0;padding-top:24px;border-top:1px dashed rgba(232,200,160,.45)}
@@ -497,7 +498,7 @@ render();
 
 <footer>
   <img src="icon-192.png" alt="" width="56" height="56" class="fico">
-  <p class="script">de um ninho pra outro ♡</p>
+  <p class="script">de um ninho pra outro <svg class="cor" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></p>
   <p>Brechó infantil · 0 a 6 anos · Londrina, PR</p>
   <div class="fcols">
     <div><h4>Loja</h4><a href="#loja">Peças disponíveis</a><a href="#venda">Venda pra gente</a><a href="#duvidas">Dúvidas frequentes</a></div>
