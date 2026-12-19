@@ -90,11 +90,12 @@ section[id]{scroll-margin-top:calc(var(--topoH,100px) + 12px)}
 body{padding-top:var(--topoH,100px)}
 #topo{scroll-margin-top:240px}
 .topo{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--bg);border-bottom:2px solid var(--clay);box-shadow:0 2px 10px rgba(74,58,44,.08)}
-.topoIn{max-width:1160px;margin:0 auto;padding:8px 16px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
+.topoIn{max-width:1160px;margin:0 auto;padding:8px 16px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 8px}
 .marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:700 1.25rem/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;min-height:44px}
 .marca img{width:36px;height:36px;border-radius:50%}
-#sacoBtn{order:2;background:var(--olive);color:#FBF0E4;border:none;border-radius:999px;font:800 .95rem Nunito,sans-serif;padding:8px 16px;min-height:40px;cursor:pointer}
+#sacoBtn{order:2;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;background:var(--olive);color:#FBF0E4;border:none;border-radius:999px;font:800 .95rem Nunito,sans-serif;padding:8px 13px;min-height:40px;cursor:pointer}
 #sacoBtn.tem{background:var(--clay)}
+@media(max-width:400px){.marca{font-size:1.08rem;letter-spacing:.03em;gap:6px}.marca img{width:32px;height:32px}.topoIn{padding-left:12px;padding-right:12px}#sacoBtn{font-size:.9rem;padding:8px 12px}}
 .menu{order:3;flex:1 0 100%;display:flex;justify-content:center;gap:4px}
 .menu a{color:var(--olive);font-weight:800;font-size:.95rem;text-decoration:none;padding:10px 12px;min-height:44px;display:flex;align-items:center;white-space:nowrap}
 .menu a:hover{color:var(--clay)}
@@ -114,6 +115,7 @@ body{padding-top:var(--topoH,100px)}
 .busca input::-webkit-search-cancel-button{-webkit-appearance:none}
 #buscaX{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:var(--mut);font:800 1.5rem/1 Nunito,sans-serif;cursor:pointer}
 .busca+.filtros{margin-top:12px}
+.ic{width:1.15em;height:1.15em;flex:none;vertical-align:-.2em}
 .ordrow{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 16px;margin-top:10px}
 .ordrow .fcount{margin:0}
 .ord{display:inline-flex;align-items:center;gap:6px;font-size:.88rem;font-weight:700;color:var(--mut)}
@@ -173,7 +175,7 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
 <nav class="topo" aria-label="Menu principal">
   <div class="topoIn">
     <a class="marca" href="#topo"><img src="icon-192.png" alt="" width="36" height="36">Ninho Circular</a>
-    <button id="sacoBtn" type="button" aria-label="Abrir sacolinha">🧺 Sacolinha (<span id="sacoN">0</span>)</button>
+    <button id="sacoBtn" type="button" aria-label="Abrir sacolinha"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span>Sacolinha (<span id="sacoN">0</span>)</span></button>
     <div class="menu">
       <a href="#loja">Loja</a>
       <a href="#venda">Venda pra gente</a>
@@ -256,7 +258,7 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
 
 <div id="saco" role="dialog" aria-label="Sua sacolinha">
   <div class="sacoBox">
-    <h3>Sua sacolinha 🧺</h3>
+    <h3>Sua sacolinha <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg></h3>
     <div id="sitens"></div>
     <label class="campo" style="margin-top:18px"><b>Seu nome</b><input type="text" id="snome" autocomplete="name" placeholder="Como a gente te chama?"></label>
     <p style="font-weight:800;margin:6px 0 10px">Como você prefere receber?</p>
@@ -278,8 +280,8 @@ a.ig{color:var(--bg);font-weight:800;text-decoration:none}
     <div class="stotal"><span>Total</span><span id="stotal">R$ 0,00</span></div>
     <p class="erro" id="serro" role="alert"></p>
     <button class="szap" id="szap" type="button">Finalizar no WhatsApp</button>
-    <p class="reserva">⏳ Depois de enviar, suas peças ficam reservadas por 1 hora pra você confirmar o pedido.</p>
-    <p class="snote">Confirmamos a disponibilidade e o valor final com você no WhatsApp 💛</p>
+    <p class="reserva"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg> Depois de enviar, suas peças ficam reservadas por 1 hora pra você confirmar o pedido.</p>
+    <p class="snote">Confirmamos a disponibilidade e o valor final com você no WhatsApp <span style="color:var(--clay)"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.6a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10.2-7.5 10.2z"/></svg></span></p>
     <p class="snote"><a href="#" id="sfechar" style="color:#6F7955">continuar olhando</a></p>
   </div>
 </div>
@@ -397,7 +399,7 @@ function render(){
   var lh=document.querySelector("#loja h2"),lp=document.querySelector("#loja h2+p");
   if(lh)lh.textContent=fe?"A loja abre hoje, às 20h":"Disponíveis agora";if(lp)lp.style.display=fe?"none":"";
   document.getElementById("fcount").textContent=fe?"":lista.length===1?"1 peça":lista.length+" peças";
-  g.innerHTML=fe?'<div class="vazio">As pecinhas aparecem aqui hoje, às 20h 🪺</div>':!lista.length?'<div class="vazio">'+(fBusca.length?"Não achei nada com essa pesquisa":"Nenhuma pecinha com esse filtro por enquanto")+' 🪺<button type="button" id="limpar">Ver todas</button></div>':lista.map(function(p){
+  g.innerHTML=fe?'<div class="vazio">As pecinhas aparecem aqui hoje, às 20h</div>':!lista.length?'<div class="vazio">'+(fBusca.length?"Não achei nada com essa pesquisa":"Nenhuma pecinha com esse filtro por enquanto")+'<button type="button" id="limpar">Ver todas</button></div>':lista.map(function(p){
     var no=saco.indexOf(p.id)>=0;
     var th=p.fotos&&p.fotos.length>1?'<div class="thumbs">'+p.fotos.slice(0,3).map(function(u,k){return '<img src="'+u+'" alt="" loading="lazy" class="'+(k?'':'on')+'">'}).join("")+'</div>':"";
     return '<div class="prod'+(p.off?" ind":"")+'" data-pid="'+p.id+'"><img class="main" src="'+p.foto+'" alt="'+p.nome+'" loading="lazy">'+th+(p.marca?'<span class="pmarca">'+p.marca.replace(/&/g,"&amp;")+'</span>':"")+'<b>'+p.nome+'</b><div class="tags"><span>'+(/[a-zA-Zº]/.test(p.tam)?"":"Tam. ")+p.tam+'</span>'+(p.estado?'<span class="est">'+p.estado+'</span>':"")+'</div>'+(p.obs?'<span class="meta obs">'+p.obs+'</span>':"")+'<span class="preco">'+brl(p.preco)+'</span>'+(offDe(p)?'<button type="button" class="indb" disabled>'+offDe(p)+'</button>':'<button type="button" class="'+(no?"no":"")+'" data-id="'+p.id+'">'+(no?"Na sacolinha ✓ (tirar)":"Adicionar à sacolinha")+'</button>')+'</div>';
@@ -406,7 +408,7 @@ function render(){
   if(saco.length){
     itens.innerHTML=saco.map(function(id){var p=PECAS.filter(function(x){return x.id===id})[0];
       return '<div class="sitem"><img src="'+p.foto+'" alt=""><span style="font-weight:700;font-size:.95rem">'+p.nome+'<br><span style="color:#8A7762;font-size:.85rem">Tam. '+p.tam+' · '+brl(p.preco)+'</span></span><button class="rm" data-id="'+id+'" type="button">remover</button></div>';}).join("");
-  }else{itens.innerHTML='<p style="color:#8A7762;font-weight:700">Sua sacolinha está vazia — escolhe uma pecinha ali em cima 🪺</p>'}
+  }else{itens.innerHTML='<p style="color:#8A7762;font-weight:700">Sua sacolinha está vazia — escolhe uma pecinha ali em cima</p>'}
   var tot=saco.reduce(function(a,id){var p=PECAS.filter(function(x){return x.id===id})[0];return a+p.preco},0);
   var fr=frete();
   document.getElementById("spec").textContent=brl(tot);
@@ -454,8 +456,8 @@ document.getElementById("szap").addEventListener("click",function(){
   var receb=document.querySelector('input[name="receb"]:checked').value;
   var nome=document.getElementById("snome").value.trim(),ender=document.getElementById("send").value.trim(),pag=document.querySelector('input[name="pag"]:checked').value;
   var precisaEnd=receb!=="Retirada em Londrina",erro=document.getElementById("serro");
-  if(!nome){erro.textContent="Faltou seu nome 💛";document.getElementById("snome").focus();return}
-  if(precisaEnd&&!ender){erro.textContent="Faltou o endereço pra entrega 💛";document.getElementById("send").focus();return}
+  if(!nome){erro.textContent="Faltou seu nome";document.getElementById("snome").focus();return}
+  if(precisaEnd&&!ender){erro.textContent="Faltou o endereço pra entrega";document.getElementById("send").focus();return}
   erro.textContent="";
   try{localStorage.setItem("ninho-nome",nome)}catch(e){}
   var tot=0,linhas=saco.map(function(id){var p=PECAS.filter(function(x){return x.id===id})[0];tot+=p.preco;return "• "+p.nome+" ("+p.id+", tam. "+p.tam+") — "+brl(p.preco)});
