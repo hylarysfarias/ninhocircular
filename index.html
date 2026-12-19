@@ -320,29 +320,36 @@ document.getElementById("saco").addEventListener("change",function(){render()});
 var FAIXAS=[["bebe","Bebê (RN–12m)"],["1-2","1–2 anos"],["3-6","3–6 anos"],["calcados","Calçados"]];
 var GENS=[["menina","Menina"],["menino","Menino"]];
 var SUBS=[["rn","RN"],["0-3","0–3 meses"],["3-6","3–6 meses"],["6-9","6–9 meses"],["9-12","9–12 meses"]];
-var fGen=[],fFaixa=[],fSub=[],fBusca=[],fOpen=false;
+var fGen=[],fFaixa=[],fSub=[],fCat=[],fBusca=[],fOpen=false;
+var LEG={"Camiseta ou blusa":["Camiseta","Blusa"],"Calça ou short":["Calça","Shorts"],"Calça ou shorts":["Calça","Shorts"]};
+function catsDe(p){return p.cat?(LEG[p.cat]||[p.cat]):[]}
+var ORDCAT=["Body","Romper","Macacão","Conjunto","Vestido","Camiseta","Blusa","Camisa","Calça","Shorts","Saia","Casaco","Pijama","Calçado","Acessório","Outro"];
 /* peça sem marca: não mostra "sem marca" nem na etiqueta nem no nome */
 var SM=/^(sem\s*marca|s\/?\s*marca|sem|n[aã]o\s*tem|n\/?a|-+|—|\?)$/i;
 function semM(n){var t=String(n||"").replace(/\s*\bsem\s+marca\b\s*/ig," ").replace(/\s+/g," ").trim();return t||n}
 function semAc(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`´]/g,"")}
-function textoDe(p){if(!p._t)p._t=semAc([p.nome,p.marca,p.tam,p.estado,p.obs,p.id,p.gen,p.faixa==="calcados"?"calcado sapato tenis":"",p.faixa==="bebe"?"bebe":""].join(" "));return p._t}
+function textoDe(p){if(!p._t)p._t=semAc([p.nome,p.marca,p.tam,p.estado,p.obs,p.id,p.gen,p.cat,p.faixa==="calcados"?"calcado sapato tenis":"",p.faixa==="bebe"?"bebe":""].join(" "));return p._t}
 function passaBusca(p){if(!fBusca.length)return true;var t=textoDe(p);return fBusca.every(function(w){return t.indexOf(w)>=0})}
 function subDe(p){var t=String(p.tam||"");if(/^\s*(RN|Prem)/i.test(t))return "rn";var m=t.match(/(\d+)\s*[-–a]\s*(\d+)\s*m/i);return m?m[1]+"-"+m[2]:""}
 function passaGen(p,g){return !g||p.gen===g||p.gen==="unissex"}
-function passa(p){return passaBusca(p)&&(!fGen.length||fGen.some(function(g){return passaGen(p,g)}))&&(!fFaixa.length||fFaixa.indexOf(p.faixa)>=0)&&(!fSub.length||p.faixa!=="bebe"||fSub.indexOf(subDe(p))>=0)}
+function passa(p){return passaBusca(p)&&(!fCat.length||catsDe(p).some(function(c){return fCat.indexOf(c)>=0}))&&(!fGen.length||fGen.some(function(g){return passaGen(p,g)}))&&(!fFaixa.length||fFaixa.indexOf(p.faixa)>=0)&&(!fSub.length||p.faixa!=="bebe"||fSub.indexOf(subDe(p))>=0)}
 function chip(grupo,val,txt,on){return '<button type="button" class="chip'+(on?" on":"")+'" data-g="'+grupo+'" data-v="'+val+'" aria-pressed="'+(on?"true":"false")+'">'+txt+'</button>'}
 function renderFiltros(){
   var gens=GENS.filter(function(x){return PECAS.some(function(p){return passaGen(p,x[0])})});
   var faixas=FAIXAS.filter(function(x){return PECAS.some(function(p){return p.faixa===x[0]})});
   if(fFaixa.indexOf("bebe")<0)fSub.length=0;
   var subs=fFaixa.indexOf("bebe")<0?[]:SUBS.filter(function(x){return PECAS.some(function(p){return p.faixa==="bebe"&&subDe(p)===x[0]})});
-  var nf=fGen.length+fFaixa.length+fSub.length;
+  var cats=[];PECAS.forEach(function(p){catsDe(p).forEach(function(c){if(cats.indexOf(c)<0)cats.push(c)})});
+  cats.sort(function(a,b){var x=ORDCAT.indexOf(a),y=ORDCAT.indexOf(b);return (x<0?99:x)-(y<0?99:y)||a.localeCompare(b)});
+  fCat=fCat.filter(function(c){return cats.indexOf(c)>=0});
+  var nf=fGen.length+fFaixa.length+fSub.length+fCat.length;
   document.getElementById("fbtnT").textContent=nf?"Filtros ("+nf+")":"Filtrar";
   var fb=document.getElementById("fbtn");fb.classList.toggle("on",nf>0);fb.setAttribute("aria-expanded",fOpen?"true":"false");
   document.getElementById("filtros").innerHTML=
     '<div><span class="flbl">Para quem</span><div class="frow">'+chip("gen","","Todos",!fGen.length)+gens.map(function(x){return chip("gen",x[0],x[1],fGen.indexOf(x[0])>=0)}).join("")+'</div></div>'+
     '<div><span class="flbl">Tamanho</span><div class="frow">'+chip("faixa","","Todos",!fFaixa.length)+faixas.map(function(x){return chip("faixa",x[0],x[1],fFaixa.indexOf(x[0])>=0)}).join("")+'</div></div>'+
     (subs.length>1?'<div><span class="flbl">Tamanho do bebê</span><div class="frow sub">'+chip("sub","","Todos",!fSub.length)+subs.map(function(x){return chip("sub",x[0],x[1],fSub.indexOf(x[0])>=0)}).join("")+'</div></div>':'')+
+    (cats.length>1?'<div><span class="flbl">Tipo de peça</span><div class="frow">'+chip("cat","","Todos",!fCat.length)+cats.map(function(c){return chip("cat",c.replace(/"/g,"&quot;"),c,fCat.indexOf(c)>=0)}).join("")+'</div></div>':'')+
     (nf?'<button type="button" class="flimpa" id="flimpa">Limpar filtros</button>':'');
 }
 document.getElementById("prods").addEventListener("click",function(e){
@@ -393,9 +400,9 @@ bI.addEventListener("keydown",function(e){if(e.key==="Enter"){e.preventDefault()
 bX.addEventListener("click",function(){limpaBusca();render();bI.focus()});
 document.getElementById("fbtn").addEventListener("click",function(){fOpen=!fOpen;render()});
 document.getElementById("filtros").addEventListener("click",function(e){
-  if(e.target.id==="flimpa"){fGen.length=0;fFaixa.length=0;fSub.length=0;render();return}
+  if(e.target.id==="flimpa"){fGen.length=0;fFaixa.length=0;fSub.length=0;fCat.length=0;render();return}
   var b=e.target.closest(".chip");if(!b)return;
-  var g=b.getAttribute("data-g"),arr=g==="gen"?fGen:g==="sub"?fSub:fFaixa,v=b.getAttribute("data-v"),i=arr.indexOf(v);
+  var g=b.getAttribute("data-g"),arr=g==="gen"?fGen:g==="sub"?fSub:g==="cat"?fCat:fFaixa,v=b.getAttribute("data-v"),i=arr.indexOf(v);
   if(!v){arr.length=0}else if(i>=0){arr.splice(i,1)}else{arr.push(v)}
   var sx=[].map.call(document.querySelectorAll("#filtros .frow"),function(r){return r.scrollLeft});
   render();
@@ -451,7 +458,7 @@ function render(){
 }
 document.getElementById("prods").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b)return;
-  if(b.id==="limpar"){fGen=[];fFaixa=[];limpaBusca();render();return}
+  if(b.id==="limpar"){fGen=[];fFaixa=[];fCat=[];limpaBusca();render();return}
   var id=b.getAttribute("data-id");var i=saco.indexOf(id);
   if(i>=0){saco.splice(i,1)}else{saco.push(id)}
   salvar();render();
@@ -497,7 +504,7 @@ render();
     if(!rows||!rows.length)return;
     var novo=rows.filter(function(r){return r.codigo&&r.fotos&&r.fotos.length&&Number(r.preco)>0}).map(function(r){
       var f=r.fotos.map(lim);
-      return {id:lim(r.codigo),nome:semM(lim(r.nome)),marca:SM.test(lim(r.marca).trim())?"":lim(r.marca),estado:lim(r.estado),obs:lim(OBS[r.id]).replace(/&/g,"&amp;"),tam:lim(r.tamanho),preco:Number(r.preco),foto:f[0],fotos:f,faixa:faixa(r.tamanho,r.categoria),gen:String(r.gen||"unissex").toLowerCase(),off:(r.vendida||r.indisponivel)?"Indisponível":"",vend:!!r.vendida}});
+      return {id:lim(r.codigo),nome:semM(lim(r.nome)),marca:SM.test(lim(r.marca).trim())?"":lim(r.marca),estado:lim(r.estado),obs:lim(OBS[r.id]).replace(/&/g,"&amp;"),tam:lim(r.tamanho),preco:Number(r.preco),foto:f[0],fotos:f,faixa:faixa(r.tamanho,r.categoria),cat:lim(r.categoria).trim(),gen:String(r.gen||"unissex").toLowerCase(),off:(r.vendida||r.indisponivel)?"Indisponível":"",vend:!!r.vendida}});
     novo.sort(function(a,b){return (a.off?(a.vend?2:1):0)-(b.off?(b.vend?2:1):0)});
     if(!novo.length)return;
     PECAS.length=0;[].push.apply(PECAS,novo);
