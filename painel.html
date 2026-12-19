@@ -179,7 +179,7 @@ form{grid-template-columns:repeat(4,minmax(0,1fr))}
   </section>
 
   <div id="app" hidden>
-  <div class="barra"><a href="./" target="_blank" rel="noopener">Ver o site ↗</a><button class="btn alt" type="button" id="sair">Sair</button></div>
+  <div class="barra"><a href="./" target="_blank" rel="noopener">Ver o site ↗</a><span style="display:flex;gap:8px"><button class="btn alt" type="button" id="resumoB">Copiar resumo</button><button class="btn alt" type="button" id="sair">Sair</button></span></div>
   <p class="sub">O que estiver “À venda” com foto e preço aparece no site na hora. Vendidas e de marketing aparecem como indisponíveis.</p>
 
   <section class="stats" aria-label="Resumo">
@@ -472,6 +472,47 @@ async function fixCodigos(){
 }
 
 const naAba=(i,t)=>t==='Todas'||(t==='Em estoque'?i.status!=='Vendida'&&i.status!=='Marketing':i.status===t);
+/* resumo em texto para colar no chat: só números, sem nome nem endereço de cliente */
+function resumoTxt(){
+  const H=hoje(),mes=H.slice(0,7),n2=x=>brl(x),dia=d=>d?fd(d):'sem data',L=[];
+  const dc=i=>i.dcompra||String(i.criado||'').slice(0,10)||'';
+  const soma=(a,f)=>a.reduce((t,x)=>t+(Number(f(x))||0),0);
+  const cst=v=>soma(items.filter(i=>v.pecas.indexOf(i.id)>=0),i=>i.custo);
+  const vv=vendas.filter(v=>v.pag!=='Marketing'),mk=vendas.filter(v=>v.pag==='Marketing');
+  const est=items.filter(i=>i.status!=='Vendida'&&i.status!=='Marketing');
+  L.push('RESUMO NINHO CIRCULAR · gerado em '+fd(H)+' '+new Date().toTimeString().slice(0,5));
+  L.push('');L.push('ESTOQUE');
+  L.push('Peças em estoque: '+est.length+' · custo '+n2(soma(est,i=>i.custo))+' · a preço de venda '+n2(soma(est,i=>i.preco)));
+  STATUS.forEach(st=>{const a=items.filter(i=>i.status===st);if(a.length)L.push('- '+st+': '+a.length+' peças · custo '+n2(soma(a,i=>i.custo))+' · preço '+n2(soma(a,i=>i.preco)))});
+  L.push('');L.push('VENDAS');
+  L.push('Total: '+vv.length+' vendas · '+n2(soma(vv,v=>v.valor))+' · custo das peças '+n2(soma(vv,cst))+' · lucro '+n2(soma(vv,v=>v.valor-cst(v))));
+  const vm=vv.filter(v=>String(v.data||'').slice(0,7)===mes);
+  L.push('Neste mês: '+vm.length+' vendas · '+n2(soma(vm,v=>v.valor))+' · lucro '+n2(soma(vm,v=>v.valor-cst(v))));
+  L.push('Entregas: cobrado '+n2(soma(vendas,v=>v.ent))+' · gasto '+n2(soma(vendas,v=>v.entc)));
+  if(mk.length)L.push('Marketing: '+mk.length+' envios · '+soma(mk,v=>v.pecas.length)+' peças · custo '+n2(soma(mk,cst)));
+  L.push('Custos gerais: '+n2(soma(custos,c=>c.valor)));
+  const porDia=(arr,fk)=>{const m={};arr.forEach(x=>{const k=fk(x)||'';(m[k]=m[k]||[]).push(x)});return Object.keys(m).sort().reverse().slice(0,31).map(k=>[k,m[k]])};
+  L.push('');L.push('VENDAS POR DIA');
+  porDia(vv,v=>v.data).forEach(([k,a])=>{L.push(dia(k)+': '+a.length+' vendas · '+n2(soma(a,v=>v.valor))+' · lucro '+n2(soma(a,v=>v.valor-cst(v))));
+    a.forEach(v=>L.push('   - '+v.pecas.length+' peças · '+n2(v.valor)+' · custo '+n2(cst(v))+' · '+(v.pag||'?')+(v.ent?' · entrega '+n2(v.ent)+(v.entc?' (custo '+n2(v.entc)+')':''):'')))});
+  if(!vv.length)L.push('(nenhuma)');
+  L.push('');L.push('COMPRAS POR DIA (data da compra)');
+  porDia(items,dc).forEach(([k,a])=>L.push(dia(k)+': '+a.length+' peças · '+n2(soma(a,i=>i.custo))));
+  const ch=items.filter(i=>dc(i)===H);
+  L.push('');L.push('COMPRADAS HOJE ('+fd(H)+'): '+ch.length+' peças · '+n2(soma(ch,i=>i.custo)));
+  ch.forEach(i=>L.push('   - '+(i.codigo||'s/ código')+' '+(i.nome||'')+(i.tamanho?' ('+i.tamanho+')':'')+' · custo '+n2(i.custo)+(i.preco?' · preço '+n2(i.preco):'')));
+  L.push('');L.push('CUSTOS GERAIS LANÇADOS');
+  custos.slice().sort((a,b)=>String(b.data||'').localeCompare(String(a.data||''))).slice(0,40).forEach(c=>L.push(dia(c.data)+' · '+(c.categoria||'')+' · '+(c.descricao||'')+' · '+n2(c.valor)));
+  if(!custos.length)L.push('(nenhum)');
+  return L.join('\n');
+}
+async function copiarResumo(){
+  const t=resumoTxt();let ok=false;
+  try{await navigator.clipboard.writeText(t);ok=true}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=t;ta.style.cssText='position:fixed;left:0;top:0;opacity:0';document.body.appendChild(ta);ta.focus();ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}}
+  msg(ok?'Resumo copiado! Agora é só colar no chat com o Claude.':'Não consegui copiar sozinho. Segura o dedo no texto abaixo e copia.');
+  if(!ok){let p=$('resumoOut');if(!p){p=document.createElement('textarea');p.id='resumoOut';p.readOnly=true;p.style.cssText='width:100%;height:220px;margin-top:10px;font:13px monospace';$('mode').after(p)}p.value=t}
+}
 function render(){
   const stock=items.filter(i=>i.status!=='Vendida'&&i.status!=='Marketing'),sold=items.filter(i=>i.status==='Vendida');
   const n=v=>Number(v)||0;
@@ -759,6 +800,7 @@ $('fl').addEventListener('submit',async e=>{
   $('lbtn').disabled=false;$('lmsg').textContent=r.error?'E-mail ou senha não conferem.':'';
 });
 $('sair').addEventListener('click',()=>sb.auth.signOut());
+$('resumoB').addEventListener('click',copiarResumo);
 sb.auth.onAuthStateChange((ev,s)=>{setTimeout(()=>tela(s),0)});
 sb.auth.getSession().then(r=>tela(r.data&&r.data.session));
 </script>
