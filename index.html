@@ -34,7 +34,9 @@ h1{font:600 clamp(1.9rem,6vw,3rem)/1.1 "Cormorant Garamond",Georgia,serif;letter
 .sub{font-size:.85rem;font-weight:700;letter-spacing:.14em;color:var(--bege);margin:6px 0 0}
 .sr{position:absolute;left:-9999px}
 .selo{display:block;margin:0 auto;width:min(170px,44%);height:auto}
-main{max-width:680px;margin:0 auto;padding:44px 22px 60px;text-align:center}
+main{max-width:1160px;margin:0 auto;padding:44px 22px 60px;text-align:center}
+main>section,main>.divider{max-width:680px;margin-left:auto;margin-right:auto}
+main>#loja{max-width:1116px}
 .script{font:600 clamp(1.7rem,5vw,2.3rem)/1.2 "Dancing Script",cursive;color:var(--clay);margin:0 0 10px}
 h2{font:700 clamp(1.8rem,5.5vw,2.5rem)/1.15 "Cormorant Garamond",Georgia,serif;margin:0 0 16px}
 p{margin:0 0 14px;color:var(--mut);font-weight:600}
@@ -78,7 +80,8 @@ p{margin:0 0 14px;color:var(--mut);font-weight:600}
 .prod button.no{background:transparent;color:var(--clay)}
 .prod.ind img{opacity:.5}.prod button.indb{background:#EBD9C3;border-color:#EBD9C3;color:#8A7762;cursor:default}
 .prods{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
-@media(min-width:900px){.prods{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:760px){.prods{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
+@media(min-width:1040px){.prods{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}}
 .prod{min-width:0}.prod b{overflow-wrap:anywhere}
 html,body{overflow-x:hidden;max-width:100%}
 @media(max-width:540px){.prod{padding:10px;gap:6px}.prod b{font-size:.9rem}.prod .preco{font-size:1.15rem}.prod .tags span{font-size:.7rem;padding:4px 8px}.prod .pmarca{font-size:.64rem}.prod button{font-size:.82rem;padding:8px 8px}}
@@ -87,7 +90,7 @@ section[id]{scroll-margin-top:calc(var(--topoH,100px) + 12px)}
 body{padding-top:var(--topoH,100px)}
 #topo{scroll-margin-top:240px}
 .topo{position:fixed;top:0;left:0;right:0;z-index:40;background:var(--bg);border-bottom:2px solid var(--clay);box-shadow:0 2px 10px rgba(74,58,44,.08)}
-.topoIn{max-width:980px;margin:0 auto;padding:8px 16px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
+.topoIn{max-width:1160px;margin:0 auto;padding:8px 16px 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 16px}
 .marca{display:flex;align-items:center;gap:8px;text-decoration:none;color:var(--ink);font:700 1.25rem/1 "Cormorant Garamond",Georgia,serif;letter-spacing:.06em;min-height:44px}
 .marca img{width:36px;height:36px;border-radius:50%}
 #sacoBtn{order:2;background:var(--olive);color:#FBF0E4;border:none;border-radius:999px;font:800 .95rem Nunito,sans-serif;padding:8px 16px;min-height:40px;cursor:pointer}
