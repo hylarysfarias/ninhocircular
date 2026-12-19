@@ -318,7 +318,7 @@ const fotosDe=i=>Array.isArray(i.fotos)?i.fotos:[];
 let temCols=false;
 const vitr=i=>i.status==='À venda'||(temCols&&(i.status==='Vendida'||i.status==='Marketing'));
 const noSite=i=>vitr(i)&&fotosDe(i).length>0&&Number(i.preco)>0&&!i.oculta;
-const zapText=i=>{const dts=[i.tamanho,i.cor,i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');const ob=String(i.obs||'').trim();return '🪺 *'+i.nome+'*\n'+dts+(ob?'\n📝 '+ob:'')+'\n💰 '+brl(i.preco)};
+const zapText=i=>{const dts=[i.tamanho,i.cor,/^(sem\s*marca|s\/?\s*marca|sem|n[aã]o\s*tem|n\/?a|-+|—|\?)$/i.test(String(i.marca||'').trim())?'':i.marca,i.estado].filter(x=>x&&x!=='—').join(' · ');const ob=String(i.obs||'').trim();return '🪺 *'+String(i.nome||'').replace(/\s*\bsem\s+marca\b\s*/ig,' ').replace(/\s+/g,' ').trim()+'*\n'+dts+(ob?'\n📝 '+ob:'')+'\n💰 '+brl(i.preco)};
 function fillTam(){$('tam').innerHTML='<option value="">Escolha o tamanho</option>'+TAMS.map(v=>'<option>'+esc(v)+'</option>').join('')}
 function setTam(v){const c=$('tam');if(v&&![...c.options].some(o=>o.value===v)){const o=document.createElement('option');o.textContent=v;c.appendChild(o)}c.value=v||''}
 function fill(sel,arr){$(sel).innerHTML=arr.map(v=>'<option>'+esc(v)+'</option>').join('')}
@@ -722,8 +722,9 @@ async function baixarFotos(it){
 function resetForm(){fillTam();fill('cat',CATS);editing=null;fotos=[];renderThumbs();$('f').reset();$('estado').value=ESTADOS[1];$('dcompra').value=hoje();$('ftitle').textContent='Nova peça';$('cancel').hidden=true;nomeAuto=true}
 $('cancel').addEventListener('click',()=>{resetForm();$('dform').open=false});
 let nomeAuto=true;
-function montarNome(){const t=($('cat').value||'').trim(),m=($('marca').value||'').trim(),c=($('cor').value||'').trim();const p=[t,m,c].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();return p?p.charAt(0).toUpperCase()+p.slice(1):''}
-function autoNome(){if(!nomeAuto)return;const m=($('marca').value||'').trim(),c=($('cor').value||'').trim();$('nome').value=(m||c)?montarNome():''}
+const SEMM=/^(sem\s*marca|s\/?\s*marca|sem|n[aã]o\s*tem|n\/?a|-+|—|\?)$/i,mOk=m=>{m=String(m||'').trim();return SEMM.test(m)?'':m};
+function montarNome(){const t=($('cat').value||'').trim(),m=mOk($('marca').value),c=($('cor').value||'').trim();const p=[t,m,c].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();return p?p.charAt(0).toUpperCase()+p.slice(1):''}
+function autoNome(){if(!nomeAuto)return;const m=mOk($('marca').value),c=($('cor').value||'').trim();$('nome').value=(m||c)?montarNome():''}
 ['cat','marca','cor'].forEach(k=>{$(k).addEventListener('input',autoNome);$(k).addEventListener('change',autoNome)});
 $('nome').addEventListener('input',()=>{nomeAuto=!$('nome').value.trim()});
 

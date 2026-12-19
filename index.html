@@ -321,6 +321,9 @@ var FAIXAS=[["bebe","Bebê (RN–12m)"],["1-2","1–2 anos"],["3-6","3–6 anos"
 var GENS=[["menina","Menina"],["menino","Menino"]];
 var SUBS=[["rn","RN"],["0-3","0–3 meses"],["3-6","3–6 meses"],["6-9","6–9 meses"],["9-12","9–12 meses"]];
 var fGen=[],fFaixa=[],fSub=[],fBusca=[],fOpen=false;
+/* peça sem marca: não mostra "sem marca" nem na etiqueta nem no nome */
+var SM=/^(sem\s*marca|s\/?\s*marca|sem|n[aã]o\s*tem|n\/?a|-+|—|\?)$/i;
+function semM(n){var t=String(n||"").replace(/\s*\bsem\s+marca\b\s*/ig," ").replace(/\s+/g," ").trim();return t||n}
 function semAc(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/['’`´]/g,"")}
 function textoDe(p){if(!p._t)p._t=semAc([p.nome,p.marca,p.tam,p.estado,p.obs,p.id,p.gen,p.faixa==="calcados"?"calcado sapato tenis":"",p.faixa==="bebe"?"bebe":""].join(" "));return p._t}
 function passaBusca(p){if(!fBusca.length)return true;var t=textoDe(p);return fBusca.every(function(w){return t.indexOf(w)>=0})}
@@ -494,7 +497,7 @@ render();
     if(!rows||!rows.length)return;
     var novo=rows.filter(function(r){return r.codigo&&r.fotos&&r.fotos.length&&Number(r.preco)>0}).map(function(r){
       var f=r.fotos.map(lim);
-      return {id:lim(r.codigo),nome:lim(r.nome),marca:lim(r.marca),estado:lim(r.estado),obs:lim(OBS[r.id]).replace(/&/g,"&amp;"),tam:lim(r.tamanho),preco:Number(r.preco),foto:f[0],fotos:f,faixa:faixa(r.tamanho,r.categoria),gen:String(r.gen||"unissex").toLowerCase(),off:(r.vendida||r.indisponivel)?"Indisponível":"",vend:!!r.vendida}});
+      return {id:lim(r.codigo),nome:semM(lim(r.nome)),marca:SM.test(lim(r.marca).trim())?"":lim(r.marca),estado:lim(r.estado),obs:lim(OBS[r.id]).replace(/&/g,"&amp;"),tam:lim(r.tamanho),preco:Number(r.preco),foto:f[0],fotos:f,faixa:faixa(r.tamanho,r.categoria),gen:String(r.gen||"unissex").toLowerCase(),off:(r.vendida||r.indisponivel)?"Indisponível":"",vend:!!r.vendida}});
     novo.sort(function(a,b){return (a.off?(a.vend?2:1):0)-(b.off?(b.vend?2:1):0)});
     if(!novo.length)return;
     PECAS.length=0;[].push.apply(PECAS,novo);
